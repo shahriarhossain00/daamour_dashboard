@@ -75,9 +75,7 @@ function FileInput({ value, onChange, kind }) {
   return (
     <div className="flex items-center gap-4">
       <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E4E4E7] bg-[#3F3F46]">
-        {preview && isVideo && (
-          <video src={preview} muted className="size-full object-cover" />
-        )}
+        {preview && isVideo && <video src={preview} muted className="size-full object-cover" />}
         {preview && !isVideo && (
           <Image src={preview} alt="" fill unoptimized className="object-contain p-1" />
         )}
@@ -171,9 +169,7 @@ function ProductChecklist({ value, onChange, options }) {
               checked={checked}
               onChange={() =>
                 onChange(
-                  checked
-                    ? selected.filter((id) => id !== option.id)
-                    : [...selected, option.id],
+                  checked ? selected.filter((id) => id !== option.id) : [...selected, option.id],
                 )
               }
               className="size-4 accent-[#3B0A1E]"
@@ -182,6 +178,38 @@ function ProductChecklist({ value, onChange, options }) {
           </label>
         );
       })}
+    </div>
+  );
+}
+
+function FilesInput({ value, onChange }) {
+  const files = value ?? [];
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="w-fit cursor-pointer rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B] hover:bg-[#F4F4F5]">
+        {files.length ? "Change pictures" : "Upload pictures"}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(event) => {
+            const picked = [...event.target.files];
+            if (picked.length) onChange(picked);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      {files.length > 0 && (
+        <ul className="flex flex-col gap-1 text-xs text-[#71717A]">
+          {files.map((file) => (
+            <li key={`${file.name}-${file.size}`} className="max-w-[240px] truncate">
+              {file.name}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -263,6 +291,8 @@ export default function FormField({ field, value, onChange, error, options = [] 
       )}
 
       {field.type === "tags" && <TagsInput value={value} onChange={onChange} />}
+
+      {field.type === "files" && <FilesInput value={value} onChange={onChange} />}
 
       {field.type === "links" && <LinksInput value={value} onChange={onChange} />}
 

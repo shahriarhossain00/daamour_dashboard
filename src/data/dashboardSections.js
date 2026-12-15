@@ -44,7 +44,8 @@ export const dashboardGroups = [
       {
         slug: "home-best-seller",
         title: "Our Best Seller",
-        description: "The featured product. Its top, heart and base notes come from its fragrance layers.",
+        description:
+          "The featured product. Its top, heart and base notes come from its fragrance layers.",
         resource: "bestSellers",
         body: "json",
         fields: [{ name: "products", label: "Product", type: "product", required: true }],
@@ -66,6 +67,30 @@ export const dashboardGroups = [
           { name: "footer_logo", label: "Footer Logo", type: "image", required: true },
           { name: "daamour_logo", label: "Footer Image", type: "image", required: true },
         ],
+      },
+    ],
+  },
+  {
+    title: "Products",
+    app: "Perfumes",
+    sections: [
+      {
+        slug: "products",
+        title: "Products",
+        description: "Create and manage perfumes, pictures, layers and impression sections.",
+        manager: "products",
+      },
+      {
+        slug: "fragrance-families",
+        title: "Fragrance Families",
+        description: "Woody, Amber, Floral and other families used by products.",
+        manager: "families",
+      },
+      {
+        slug: "ingredients",
+        title: "Ingredients",
+        description: "Ingredients that can be attached to products.",
+        manager: "ingredients",
       },
     ],
   },

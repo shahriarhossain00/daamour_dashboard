@@ -14,17 +14,8 @@ import {
 } from "@/components/dashboard/DashboardUI";
 import { api, toArray, toFormData } from "@/lib/api";
 
-const fileTypes = ["image", "video"];
+const fileTypes = ["image", "video", "files"];
 const idOf = (item) => (item && typeof item === "object" ? item.id : item);
-
-function fieldValue(field, raw) {
-  if (field.type === "products") return toArray(raw).map(idOf);
-  if (field.type === "product") return idOf(raw) ?? "";
-  if (field.type === "tags") return toArray(typeof raw === "string" ? safeJson(raw) : raw);
-  if (field.type === "links") return (typeof raw === "string" ? safeJson(raw) : raw) ?? {};
-  if (field.type === "checkbox") return Boolean(raw);
-  return raw ?? "";
-}
 
 function safeJson(text) {
   try {
@@ -32,6 +23,16 @@ function safeJson(text) {
   } catch {
     return null;
   }
+}
+
+function fieldValue(field, raw) {
+  if (field.type === "files") return [];
+  if (field.type === "products") return toArray(raw).map(idOf);
+  if (field.type === "product") return idOf(raw) ?? "";
+  if (field.type === "tags") return toArray(typeof raw === "string" ? safeJson(raw) : raw);
+  if (field.type === "links") return (typeof raw === "string" ? safeJson(raw) : raw) ?? {};
+  if (field.type === "checkbox") return Boolean(raw);
+  return raw ?? "";
 }
 
 const toValues = (fields, record) =>
@@ -43,14 +44,16 @@ const isEmpty = (value) =>
   value === undefined ||
   (Array.isArray(value) && value.length === 0);
 
-function buildBody(fields, values, initial, { create, json }) {
+function buildBody(fields, values, initial, { create, json, extra = {} }) {
   const body = {};
 
   fields.forEach((field) => {
     const value = values[field.name];
 
     if (fileTypes.includes(field.type)) {
-      if (value instanceof File) body[field.name] = value;
+      if (value instanceof File || (Array.isArray(value) && value.length > 0)) {
+        body[field.name] = value;
+      }
       return;
     }
 
@@ -64,11 +67,15 @@ function buildBody(fields, values, initial, { create, json }) {
     }
   });
 
-  return json ? body : toFormData(body);
+  const merged = create ? { ...body, ...extra } : body;
+  return json ? merged : toFormData(merged);
 }
 
 const hasChanges = (body) =>
   body instanceof FormData ? [...body.keys()].length > 0 : Object.keys(body).length > 0;
+
+const optionsFor = (options, field) =>
+  Array.isArray(options) ? options : (options?.[field.name] ?? []);
 
 function FieldGrid({ fields, values, onChange, errors = {}, options }) {
   const regular = fields.filter((field) => !fileTypes.includes(field.type));
@@ -80,7 +87,7 @@ function FieldGrid({ fields, values, onChange, errors = {}, options }) {
       field={field}
       value={values[field.name]}
       error={errors[field.name]}
-      options={options}
+      options={optionsFor(options, field)}
       onChange={(value) => onChange(field.name, value)}
     />
   );
@@ -91,6 +98,93 @@ function FieldGrid({ fields, values, onChange, errors = {}, options }) {
       {files.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{files.map(render)}</div>
       )}
+    </div>
+  );
+}
+
+export function RecordForm({
+  fields,
+  record = null,
+  options = [],
+  json = false,
+  createLabel = "Create",
+  createExtra,
+  onCreate,
+  onUpdate,
+  onDelete,
+  onDone,
+}) {
+  const [values, setValues] = useState(() => toValues(fields, record));
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [errors, setErrors] = useState({});
+
+  const initial = toValues(fields, record);
+  const create = !record;
+
+  const save = async () => {
+    const body = buildBody(fields, values, initial, { create, json, extra: createExtra });
+
+    if (!create && !hasChanges(body)) {
+      setNotice({ type: "info", text: "Nothing changed yet." });
+      return;
+    }
+
+    setSaving(true);
+    setErrors({});
+    setNotice(null);
+
+    try {
+      const result = create ? await onCreate(body) : await onUpdate(body);
+      setNotice({ type: "success", text: create ? "Created." : "Saved." });
+      onDone?.(result);
+    } catch (error) {
+      const { message, fields: fieldErrors } = readError(error);
+      setErrors(fieldErrors);
+      setNotice({ type: "error", text: message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!window.confirm("Delete this record? This cannot be undone.")) return;
+
+    setSaving(true);
+    setNotice(null);
+
+    try {
+      await onDelete();
+      onDone?.(null);
+    } catch (error) {
+      setNotice({ type: "error", text: readError(error).message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Notice notice={notice} />
+
+      <FieldGrid
+        fields={fields}
+        values={values}
+        errors={errors}
+        options={options}
+        onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))}
+      />
+
+      <div className="flex flex-wrap gap-2">
+        <PrimaryButton onClick={save} disabled={saving}>
+          {saving ? "Saving..." : create ? createLabel : "Save changes"}
+        </PrimaryButton>
+        {!create && onDelete && (
+          <SmallButton tone="danger" onClick={remove} disabled={saving}>
+            Delete
+          </SmallButton>
+        )}
+      </div>
     </div>
   );
 }
@@ -141,7 +235,10 @@ export default function SectionEditor({ section }) {
   const create = !data?.record;
 
   const save = async () => {
-    const body = buildBody(section.fields, values, initial, { create, json: section.body === "json" });
+    const body = buildBody(section.fields, values, initial, {
+      create,
+      json: section.body === "json",
+    });
 
     if (!create && !hasChanges(body)) {
       setNotice({ type: "info", text: "Nothing changed yet." });

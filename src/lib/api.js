@@ -87,10 +87,33 @@ async function request(path, { method = "GET", body, auth = false, retry = true 
   return data;
 }
 
-const get = (path) => request(path);
 const post = (path, body) => request(path, { method: "POST", body, auth: true });
 const patch = (path, body) => request(path, { method: "PATCH", body, auth: true });
 const put = (path, body) => request(path, { method: "PUT", body, auth: true });
+const del = (path) => request(path, { method: "DELETE", auth: true });
+const inflight = new Map();
+
+function dedupe(key, run) {
+  if (inflight.has(key)) return inflight.get(key);
+  const promise = run().finally(() => inflight.delete(key));
+  inflight.set(key, promise);
+  return promise;
+}
+
+const get = (path) => dedupe(`public:${path}`, () => request(path));
+const authGet = (path) => dedupe(`auth:${path}`, () => request(path, { auth: true }));
+
+const collection = (base, { authRead = false } = {}) => {
+  const read = authRead ? authGet : get;
+
+  return {
+    list: () => read(base),
+    get: (id) => read(`${base}${id}/`),
+    create: (body) => post(base, body),
+    update: (id, body) => patch(`${base}${id}/`, body),
+    remove: (id) => del(`${base}${id}/`),
+  };
+};
 
 const singleton = (base) => ({
   list: () => get(base),
@@ -113,9 +136,34 @@ export const api = {
   brandStory: singleton("/Home/brand-story-section/"),
   bestSellers: singleton("/Home/our-best-sellers/"),
 
-  products: {
-    list: () => get("/Perfumes/product/"),
-    get: (id) => get(`/Perfumes/product/${id}/`),
+  families: collection("/Perfumes/fragrance-family/"),
+  ingredients: collection("/Perfumes/ingredient/", { authRead: true }),
+  products: collection("/Perfumes/product/"),
+
+  pictures: {
+    update: (pictureId, body) => patch(`/Perfumes/product-pictures/${pictureId}/`, body),
+    remove: (pictureId) => del(`/Perfumes/product-pictures/${pictureId}/`),
+  },
+
+  layers: {
+    ofProduct: (productId) => get(`/Perfumes/product-fragrance-layers/${productId}/`),
+    create: (productId, body) => post(`/Perfumes/product-fragrance-layers/${productId}/`, body),
+    update: (layerId, body) => patch(`/Perfumes/fragrance-layer-detail/${layerId}/`, body),
+    remove: (layerId) => del(`/Perfumes/fragrance-layer-detail/${layerId}/`),
+  },
+
+  discover: {
+    get: (productId) => get(`/Perfumes/discover-layer-pic-detail/${productId}/`),
+    create: (productId, body) => post(`/Perfumes/discover-layer-pic/${productId}/`, body),
+    update: (productId, body) => patch(`/Perfumes/discover-layer-pic-detail/${productId}/`, body),
+    remove: (productId) => del(`/Perfumes/discover-layer-pic-detail/${productId}/`),
+  },
+
+  impressions: {
+    list: () => get("/Perfumes/product-impression-section/"),
+    create: (body) => post("/Perfumes/product-impression-section/", body),
+    update: (id, body) => patch(`/Perfumes/product-impression-section-detail/${id}/`, body),
+    remove: (id) => del(`/Perfumes/product-impression-section-detail/${id}/`),
   },
 };
 
@@ -172,7 +220,7 @@ export function productPictures(product) {
 
 export function toProductCard(product) {
   const notes = toArray(product.signature_notes);
-  const families = toArray(product.fragrance_families)
+  const families = toArray(product.all_fragrance_families)
     .map((family) => family?.name)
     .filter(Boolean);
 
@@ -192,3 +240,12 @@ export function toProductCard(product) {
 }
 
 export const capitalize = (text = "") => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const layerOrder = ["top", "heart", "base"];
+
+export function productFamilies(product, families = []) {
+  const details = toArray(product?.all_fragrance_families);
+  if (details.length) return details;
+  const ids = toArray(product?.fragrance_families);
+  return families.filter((family) => ids.includes(family.id));
+}

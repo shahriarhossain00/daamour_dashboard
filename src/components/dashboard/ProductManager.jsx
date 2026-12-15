@@ -29,10 +29,17 @@ const basicFields = [
   { name: "name", label: "Name", type: "text", required: true },
   { name: "price", label: "Price (৳)", type: "number", required: true },
   { name: "size", label: "Size (ML)", type: "number", required: true },
-  { name: "gender", label: "Gender", type: "select", options: ["unisex", "women", "men"], required: true },
+  {
+    name: "gender",
+    label: "Gender",
+    type: "select",
+    options: ["unisex", "women", "men"],
+    required: true,
+  },
   { name: "mood", label: "Mood", type: "select", options: ["light", "soft", "deep"] },
   { name: "description", label: "Description", type: "textarea", required: true },
   { name: "fragrance_families", label: "Fragrance Families", type: "products", required: true },
+  { name: "ingredients", label: "Ingredients", type: "products", required: true },
   { name: "signature_notes", label: "Signature Notes", type: "tags" },
   { name: "benefits", label: "Benefits", type: "textarea" },
   { name: "how_to_use", label: "How to Use", type: "textarea" },
@@ -46,14 +53,20 @@ const createFields = [
 ];
 
 const layerFields = [
-  { name: "keyword", label: "Label (e.g. Top Notes)", type: "text", required: true },
   { name: "title", label: "Title (e.g. The Opening)", type: "text", required: true },
   { name: "description", label: "Description", type: "textarea", required: true },
-  { name: "notes", label: "Notes", type: "tags" },
+  {
+    name: "product_ingredients",
+    label: "Ingredients (e.g. Bergamot)",
+    type: "tags",
+    required: true,
+  },
   { name: "small_pic", label: "Small Icon", type: "image" },
 ];
 
-const discoverFields = [{ name: "image", label: "Discover Layer Picture", type: "image", required: true }];
+const discoverFields = [
+  { name: "image", label: "Discover Layer Picture", type: "image", required: true },
+];
 
 const impressionFields = [
   { name: "impression_title", label: "Title", type: "text", required: true },
@@ -122,7 +135,10 @@ function PicturesTab({ product, onChanged }) {
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {pictures.map((picture, index) => (
-          <li key={picture.id ?? index} className="flex flex-col gap-3 rounded-lg border border-[#E4E4E7] p-3">
+          <li
+            key={picture.id ?? index}
+            className="flex flex-col gap-3 rounded-lg border border-[#E4E4E7] p-3"
+          >
             <div className="relative aspect-square overflow-hidden rounded-md bg-[#F4F4F5]">
               <Image src={picture.image} alt="" fill unoptimized className="object-contain" />
             </div>
@@ -131,7 +147,10 @@ function PicturesTab({ product, onChanged }) {
                 disabled={busy || !picture.id}
                 onClick={() =>
                   pickFiles(false, ([file]) =>
-                    run(() => api.pictures.update(picture.id, toFormData({ image: file })), "Picture replaced."),
+                    run(
+                      () => api.pictures.update(picture.id, toFormData({ image: file })),
+                      "Picture replaced.",
+                    ),
                   )
                 }
               >
@@ -156,7 +175,10 @@ function PicturesTab({ product, onChanged }) {
           disabled={busy}
           onClick={() =>
             pickFiles(true, (files) =>
-              run(() => api.products.update(product.id, toFormData({ images: files })), "Pictures added."),
+              run(
+                () => api.products.update(product.id, toFormData({ images: files })),
+                "Pictures added.",
+              ),
             )
           }
         >
@@ -192,7 +214,7 @@ function LayersTab({ productId }) {
               fields={layerFields}
               record={layer ?? null}
               createLabel={`Create ${type} layer`}
-              createExtra={{ product: productId, layer_type: type }}
+              createExtra={{ layer_type: type }}
               onCreate={(body) => api.layers.create(productId, body)}
               onUpdate={(body) => api.layers.update(layer.id, body)}
               onDelete={() => api.layers.remove(layer.id)}
@@ -268,12 +290,17 @@ export default function ProductManager({ section }) {
   const [notice, setNotice] = useState(null);
 
   const { data, error, reload } = useLoad(
-    useCallback(() => Promise.all([api.products.list(), api.families.list()]), []),
+    useCallback(
+      () => Promise.all([api.products.list(), api.families.list(), api.ingredients.list()]),
+      [],
+    ),
   );
 
   const products = toArray(data?.[0]);
   const families = toArray(data?.[1]);
+  const ingredients = toArray(data?.[2]);
   const product = products.find((item) => item.id === selected);
+  const options = { fragrance_families: families, ingredients };
 
   const open = (id) => {
     setSelected(id);
@@ -309,7 +336,8 @@ export default function ProductManager({ section }) {
           >
             {products.length === 0 ? (
               <p className="py-6 text-center text-sm text-[#A1A1AA]">
-                No products yet. Create fragrance families first, then add a product.
+                No products yet. Create fragrance families and ingredients first, then add a
+                product.
               </p>
             ) : (
               <div className="-mx-5 -my-5 overflow-x-auto">
@@ -388,7 +416,7 @@ export default function ProductManager({ section }) {
               key="new"
               fields={createFields}
               record={null}
-              options={families}
+              options={options}
               createLabel="Create product"
               onCreate={(body) => api.products.create(body)}
               onDone={(created) => {
@@ -419,7 +447,7 @@ export default function ProductManager({ section }) {
                 key={product.id}
                 fields={basicFields}
                 record={product}
-                options={families}
+                options={options}
                 onUpdate={(body) => api.products.update(product.id, body)}
                 onDelete={() => api.products.remove(product.id)}
                 onDone={(result) => {
