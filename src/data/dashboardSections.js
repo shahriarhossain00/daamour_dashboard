@@ -1,7 +1,7 @@
 export const dashboardGroups = [
   {
     title: "Home Page",
-    app: "Hero",
+    app: "Home",
     sections: [
       {
         slug: "home-hero",
@@ -66,6 +66,48 @@ export const dashboardGroups = [
           { name: "footer_links", label: "Footer Links", type: "tags", required: true },
           { name: "footer_logo", label: "Footer Logo", type: "image", required: true },
           { name: "daamour_logo", label: "Footer Image", type: "image", required: true },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Contact Page",
+    app: "contact",
+    sections: [
+      {
+        slug: "contact-hero",
+        title: "Contact Hero",
+        description: "Top banner of the contact page.",
+        resource: "contactHero",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "text", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "banner_image", label: "Banner Image", type: "image", required: true },
+        ],
+      },
+      {
+        slug: "contact-information",
+        title: "Contact Information",
+        description: "Email and address shown on the contact page.",
+        resource: "contactInfo",
+        body: "form",
+        fields: [
+          { name: "email", label: "Email", type: "email", required: true },
+          { name: "address", label: "Address", type: "textarea", required: true },
+        ],
+      },
+      {
+        slug: "contact-links",
+        title: "Social Links",
+        description: "Social media links shown on the contact page.",
+        resource: "contactLinks",
+        body: "form",
+        fields: [
+          { name: "fb_link", label: "Facebook Link", type: "url" },
+          { name: "insta_link", label: "Instagram Link", type: "url" },
+          { name: "twitter_link", label: "Twitter Link", type: "url" },
+          { name: "ticktock_link", label: "TikTok Link", type: "url" },
         ],
       },
     ],

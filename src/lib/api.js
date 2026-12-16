@@ -116,6 +116,17 @@ const singleton = (base) => ({
   update: (body) => patch(`${base}edit/`, body),
 });
 
+const listSingleton = (base) => ({
+  get: () =>
+    get(base).then((data) => {
+      const record = Array.isArray(data) ? data[0] : (data?.results?.[0] ?? data);
+      if (!record?.id) throw new ApiError(404, null);
+      return record;
+    }),
+  create: (body) => post(base, body),
+  update: (body) => patch(`${base}edit/`, body),
+});
+
 export const api = {
   auth: {
     login: (username, password) =>
@@ -127,6 +138,10 @@ export const api = {
   recommendations: singleton("/Home/our-recommendations/"),
   brandStory: singleton("/Home/brand-story-section/"),
   bestSellers: singleton("/Home/our-best-sellers/"),
+
+  contactHero: listSingleton("/contact/hero/"),
+  contactInfo: listSingleton("/contact/information/"),
+  contactLinks: listSingleton("/contact/links/"),
 
   families: collection("/Perfumes/fragrance-family/"),
   ingredients: collection("/Perfumes/ingredient/", { authRead: true }),
