@@ -103,53 +103,6 @@ function FileInput({ value, onChange, kind }) {
   );
 }
 
-function LinksInput({ value, onChange }) {
-  const rows = Object.entries(value ?? {});
-
-  const update = (nextRows) =>
-    onChange(Object.fromEntries(nextRows.filter(([label]) => label !== undefined)));
-
-  return (
-    <div className="flex flex-col gap-2">
-      {rows.map(([label, href], index) => (
-        <div key={index} className="flex gap-2">
-          <input
-            value={label}
-            placeholder="Label"
-            onChange={(event) =>
-              update(rows.map((row, i) => (i === index ? [event.target.value, row[1]] : row)))
-            }
-            className={inputClass}
-          />
-          <input
-            value={href}
-            placeholder="/path"
-            onChange={(event) =>
-              update(rows.map((row, i) => (i === index ? [row[0], event.target.value] : row)))
-            }
-            className={inputClass}
-          />
-          <button
-            type="button"
-            aria-label="Remove link"
-            onClick={() => update(rows.filter((_, i) => i !== index))}
-            className="shrink-0 rounded-lg border border-[#FECACA] px-3 text-sm text-[#DC2626] hover:bg-[#FEF2F2]"
-          >
-            ×
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => update([...rows, [`link_${rows.length + 1}`, "/"]])}
-        className="w-fit rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#3F3F46] hover:bg-[#F4F4F5]"
-      >
-        + Add link
-      </button>
-    </div>
-  );
-}
-
 function ProductChecklist({ value, onChange, options }) {
   const selected = value ?? [];
 
@@ -214,7 +167,7 @@ function FilesInput({ value, onChange }) {
   );
 }
 
-const wideTypes = ["textarea", "links", "products"];
+const wideTypes = ["textarea", "products"];
 
 export default function FormField({ field, value, onChange, error, options = [] }) {
   const wide = wideTypes.includes(field.type);
@@ -293,8 +246,6 @@ export default function FormField({ field, value, onChange, error, options = [] 
       {field.type === "tags" && <TagsInput value={value} onChange={onChange} />}
 
       {field.type === "files" && <FilesInput value={value} onChange={onChange} />}
-
-      {field.type === "links" && <LinksInput value={value} onChange={onChange} />}
 
       {(field.type === "image" || field.type === "video") && (
         <FileInput value={value} onChange={onChange} kind={field.type} />

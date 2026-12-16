@@ -1,7 +1,4 @@
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(
-  /\/$/,
-  "",
-);
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export const TOKEN_KEY = "daamour_tokens";
 export const AUTH_EVENT = "daamour-auth";
@@ -23,7 +20,7 @@ function errorMessage(data) {
     .join(" | ");
 }
 
-export function getTokens() {
+function getTokens() {
   if (typeof window === "undefined") return null;
   try {
     return JSON.parse(localStorage.getItem(TOKEN_KEY));
@@ -89,7 +86,6 @@ async function request(path, { method = "GET", body, auth = false, retry = true 
 
 const post = (path, body) => request(path, { method: "POST", body, auth: true });
 const patch = (path, body) => request(path, { method: "PATCH", body, auth: true });
-const put = (path, body) => request(path, { method: "PUT", body, auth: true });
 const del = (path) => request(path, { method: "DELETE", auth: true });
 const inflight = new Map();
 
@@ -108,7 +104,6 @@ const collection = (base, { authRead = false } = {}) => {
 
   return {
     list: () => read(base),
-    get: (id) => read(`${base}${id}/`),
     create: (body) => post(base, body),
     update: (id, body) => patch(`${base}${id}/`, body),
     remove: (id) => del(`${base}${id}/`),
@@ -116,18 +111,15 @@ const collection = (base, { authRead = false } = {}) => {
 };
 
 const singleton = (base) => ({
-  list: () => get(base),
   get: () => get(`${base}edit/`),
   create: (body) => post(base, body),
   update: (body) => patch(`${base}edit/`, body),
-  replace: (body) => put(`${base}edit/`, body),
 });
 
 export const api = {
   auth: {
     login: (username, password) =>
       request("/api/token/", { method: "POST", body: { username, password } }),
-    refresh: (refresh) => request("/api/token/refresh/", { method: "POST", body: { refresh } }),
   },
 
   hero: singleton("/Home/hero-page-data/"),
@@ -167,8 +159,6 @@ export const api = {
   },
 };
 
-export const orNull = (promise) => promise.catch(() => null);
-
 export const toArray = (data) => (Array.isArray(data) ? data : (data?.results ?? []));
 
 export function toFormData(values) {
@@ -199,8 +189,6 @@ export function mediaUrl(path) {
   return path.startsWith("/media") ? `${API_URL}${path}` : path;
 }
 
-export const isRemote = (src) => typeof src === "string" && /^(https?:|blob:)/.test(src);
-
 export function formatPrice(price) {
   const value = Number(price);
   if (Number.isNaN(value)) return price ?? "";
@@ -216,27 +204,6 @@ export function productPictures(product) {
         : { id: picture.id, image: mediaUrl(picture.image) },
     )
     .filter((picture) => picture.image);
-}
-
-export function toProductCard(product) {
-  const notes = toArray(product.signature_notes);
-  const families = toArray(product.all_fragrance_families)
-    .map((family) => family?.name)
-    .filter(Boolean);
-
-  return {
-    id: product.id,
-    slug: product.id,
-    name: product.name,
-    notes: (notes.length ? notes : families).slice(0, 3),
-    price: formatPrice(product.price),
-    image:
-      productPictures(product)[0]?.image ||
-      mediaUrl(product.image ?? product.picture) ||
-      "/images/products/aurewood.png",
-    imageHeight: "100%",
-    badge: product.new_arrival ? "New Arrival" : null,
-  };
 }
 
 export const capitalize = (text = "") => text.charAt(0).toUpperCase() + text.slice(1);

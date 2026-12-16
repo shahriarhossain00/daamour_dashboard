@@ -30,7 +30,6 @@ function fieldValue(field, raw) {
   if (field.type === "products") return toArray(raw).map(idOf);
   if (field.type === "product") return idOf(raw) ?? "";
   if (field.type === "tags") return toArray(typeof raw === "string" ? safeJson(raw) : raw);
-  if (field.type === "links") return (typeof raw === "string" ? safeJson(raw) : raw) ?? {};
   if (field.type === "checkbox") return Boolean(raw);
   return raw ?? "";
 }
