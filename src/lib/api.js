@@ -147,6 +147,12 @@ export const api = {
     update: (body) => patch("/fragrances/find-the-characters-that-speak-to-you/1/", body),
   },
 
+  storyHero: listSingleton("/story/hero/"),
+  storyFeeling: listSingleton("/story/feeling/"),
+  storyBoundaries: listSingleton("/story/boundaries/"),
+  storyExpression: listSingleton("/story/expression/"),
+  storyWorld: listSingleton("/story/world/"),
+
   contactHero: listSingleton("/contact/hero/"),
   contactInfo: listSingleton("/contact/information/"),
   contactLinks: listSingleton("/contact/links/"),

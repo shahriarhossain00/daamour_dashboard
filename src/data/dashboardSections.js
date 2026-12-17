@@ -171,6 +171,96 @@ export const dashboardGroups = [
       },
     ],
   },
+
+  {
+    title: "Story Page",
+    sections: [
+      {
+        slug: "story-hero",
+        title: "Story Hero",
+        description:
+          "Top banner of the story page. Press Enter in the title to start the italic line.",
+        resource: "storyHero",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "button_text", label: "Button Text", type: "text", required: true },
+          { name: "background_image", label: "Background Image", type: "image", required: true },
+        ],
+      },
+      {
+        slug: "story-feeling",
+        title: "It Started With a Feeling",
+        description:
+          "Press Enter in the title to start the italic part. Leave an empty line in the description to start a new paragraph.",
+        resource: "storyFeeling",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "fragrances_count", label: "Fragrances Count", type: "number" },
+          { name: "image", label: "Image", type: "image", required: true },
+        ],
+      },
+      {
+        slug: "story-boundaries",
+        title: "Fragrance Without Boundaries",
+        description: "Three cards, each with a title, a description and a picture.",
+        resource: "storyBoundaries",
+        body: "form",
+        fields: [
+          { name: "title1", label: "Card 1 Title", type: "text", required: true },
+          { name: "description_1", label: "Card 1 Description", type: "textarea", required: true },
+          { name: "pic_1", label: "Card 1 Picture", type: "image", required: true },
+          { name: "title_2", label: "Card 2 Title", type: "text", required: true },
+          { name: "description_2", label: "Card 2 Description", type: "textarea", required: true },
+          { name: "pic_2", label: "Card 2 Picture", type: "image", required: true },
+          { name: "title_3", label: "Card 3 Title", type: "text", required: true },
+          { name: "description_3", label: "Card 3 Description", type: "textarea", required: true },
+          { name: "pic_3", label: "Card 3 Picture", type: "image", required: true },
+        ],
+      },
+      {
+        slug: "story-expression",
+        title: "From an Idea to an Expression",
+        description:
+          "Four steps and three pictures. Press Enter in the page title to start the italic line.",
+        resource: "storyExpression",
+        body: "form",
+        fields: [
+          { name: "page_title", label: "Page Title", type: "textarea", required: true },
+          { name: "title_1", label: "Step 1 Title", type: "text", required: true },
+          { name: "description_1", label: "Step 1 Description", type: "textarea", required: true },
+          { name: "title_2", label: "Step 2 Title", type: "text", required: true },
+          { name: "description_2", label: "Step 2 Description", type: "textarea", required: true },
+          { name: "title_3", label: "Step 3 Title", type: "text", required: true },
+          { name: "description_3", label: "Step 3 Description", type: "textarea", required: true },
+          { name: "title_4", label: "Step 4 Title", type: "text", required: true },
+          { name: "description_4", label: "Step 4 Description", type: "textarea", required: true },
+          { name: "main_pic", label: "Main Picture", type: "image", required: true },
+          { name: "small_pic_1", label: "Small Picture 1", type: "image", required: true },
+          { name: "small_pic_2", label: "Small Picture 2", type: "image", required: true },
+        ],
+      },
+      {
+        slug: "story-world",
+        title: "Mood and Memory",
+        description:
+          "A world shaped by mood and memory. Press Enter in the page title to start the italic line.",
+        resource: "storyWorld",
+        body: "form",
+        fields: [
+          { name: "page_title", label: "Page Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "description_4", label: "Extra Description", type: "textarea" },
+          { name: "pic1", label: "Picture 1 (Light)", type: "image", required: true },
+          { name: "pic_2", label: "Picture 2 (Emotion)", type: "image", required: true },
+          { name: "pic_3", label: "Picture 3 (Presence)", type: "image", required: true },
+        ],
+      },
+    ],
+  },
   {
     title: "Contact Page",
 
