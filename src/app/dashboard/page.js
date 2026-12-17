@@ -26,7 +26,6 @@ export default function DashboardOverview() {
           <div key={group.title} className="rounded-xl border border-[#E4E4E7] bg-white p-5">
             <p className="text-sm text-[#71717A]">{group.title}</p>
             <p className="mt-2 text-3xl font-semibold">{group.sections.length}</p>
-            <p className="mt-1 text-xs text-[#A1A1AA]">App: {group.app}</p>
           </div>
         ))}
       </div>
@@ -40,17 +39,12 @@ export default function DashboardOverview() {
             {group.sections.map((section, index) => (
               <Link
                 key={section.slug}
-                href={`/dashboard/${section.slug}`}
+                href={"/dashboard/" + section.slug}
                 className="group flex flex-col gap-2 rounded-xl border border-[#E4E4E7] bg-white p-5 transition hover:border-[#3B0A1E]/40 hover:shadow-sm"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-[#A1A1AA]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="rounded-full bg-[#F4F4F5] px-2 py-0.5 text-xs text-[#52525B]">
-                    {section.mode}
-                  </span>
-                </div>
+                <span className="font-mono text-xs text-[#A1A1AA]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <h3 className="font-semibold group-hover:text-[#3B0A1E]">{section.title}</h3>
                 <p className="text-sm text-[#71717A]">{section.description}</p>
               </Link>
