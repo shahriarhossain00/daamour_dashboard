@@ -139,6 +139,14 @@ export const api = {
   brandStory: singleton("/Home/brand-story-section/"),
   bestSellers: singleton("/Home/our-best-sellers/"),
 
+  fragHero: singleton("/fragrances/fragrance-page-hero/"),
+  fragImpression: singleton("/fragrances/first-impression/"),
+  fragNotes: singleton("/fragrances/notes/"),
+  fragCharacters: {
+    ...listSingleton("/fragrances/find-the-characters-that-speak-to-you/"),
+    update: (body) => patch("/fragrances/find-the-characters-that-speak-to-you/1/", body),
+  },
+
   contactHero: listSingleton("/contact/hero/"),
   contactInfo: listSingleton("/contact/information/"),
   contactLinks: listSingleton("/contact/links/"),

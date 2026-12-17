@@ -70,6 +70,107 @@ export const dashboardGroups = [
       },
     ],
   },
+
+  {
+    title: "Products",
+    app: "Perfumes",
+    sections: [
+      {
+        slug: "products",
+        title: "Products",
+        description: "Create and manage perfumes, pictures, layers and impression sections.",
+        manager: "products",
+      },
+      {
+        slug: "fragrance-families",
+        title: "Fragrance Families",
+        description: "Woody, Amber, Floral and other families used by products.",
+        manager: "families",
+      },
+      {
+        slug: "ingredients",
+        title: "Ingredients",
+        description: "Ingredients that can be attached to products.",
+        manager: "ingredients",
+      },
+    ],
+  },
+
+  {
+    title: "Fragrances Page",
+    app: "fragrances",
+    sections: [
+      {
+        slug: "fragrances-hero",
+        title: "Fragrances Hero",
+        description:
+          "Top banner of the fragrances page. Press Enter in the title to start the italic line.",
+        resource: "fragHero",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "background_image", label: "Background Image", type: "image", required: true },
+          { name: "keyword_1", label: "Keyword 1", type: "text" },
+          { name: "keyword_2", label: "Keyword 2", type: "text" },
+          { name: "keyword_3", label: "Keyword 3", type: "text" },
+        ],
+      },
+      {
+        slug: "fragrances-first-impression",
+        title: "First Impression",
+        description:
+          "From first impression to lasting memory. Press Enter in the title to start the italic line.",
+        resource: "fragImpression",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "image", label: "Image", type: "image", required: true },
+          {
+            name: "the_imprssion",
+            label: "The First Impression",
+            type: "textarea",
+            required: true,
+          },
+          {
+            name: "the_character",
+            label: "The Character Emerges",
+            type: "textarea",
+            required: true,
+          },
+          { name: "what_stays", label: "What Stays With You", type: "textarea", required: true },
+        ],
+      },
+      {
+        slug: "fragrances-notes",
+        title: "Notes",
+        description:
+          "Meet the notes behind the fragrance. Press Enter in the title to start the italic line.",
+        resource: "fragNotes",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "image", label: "Image", type: "image", required: true },
+        ],
+      },
+      {
+        slug: "fragrances-characters",
+        title: "Find the Characters",
+        description: "Three products shown in the character carousel.",
+        resource: "fragCharacters",
+        body: "json",
+        fields: [
+          { name: "title", label: "Title", type: "text", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "product_1", label: "Product 1", type: "product", required: true },
+          { name: "product_2", label: "Product 2", type: "product", required: true },
+          { name: "product_3", label: "Product 3", type: "product", required: true },
+        ],
+      },
+    ],
+  },
   {
     title: "Contact Page",
     app: "contact",
@@ -109,30 +210,6 @@ export const dashboardGroups = [
           { name: "twitter_link", label: "Twitter Link", type: "url" },
           { name: "ticktock_link", label: "TikTok Link", type: "url" },
         ],
-      },
-    ],
-  },
-  {
-    title: "Products",
-    app: "Perfumes",
-    sections: [
-      {
-        slug: "products",
-        title: "Products",
-        description: "Create and manage perfumes, pictures, layers and impression sections.",
-        manager: "products",
-      },
-      {
-        slug: "fragrance-families",
-        title: "Fragrance Families",
-        description: "Woody, Amber, Floral and other families used by products.",
-        manager: "families",
-      },
-      {
-        slug: "ingredients",
-        title: "Ingredients",
-        description: "Ingredients that can be attached to products.",
-        manager: "ingredients",
       },
     ],
   },
