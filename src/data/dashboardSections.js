@@ -1,7 +1,7 @@
 export const dashboardGroups = [
   {
     title: "Home Page",
-    app: "Home",
+
     sections: [
       {
         slug: "home-hero",
@@ -73,7 +73,7 @@ export const dashboardGroups = [
 
   {
     title: "Products",
-    app: "Perfumes",
+
     sections: [
       {
         slug: "products",
@@ -98,7 +98,7 @@ export const dashboardGroups = [
 
   {
     title: "Fragrances Page",
-    app: "fragrances",
+
     sections: [
       {
         slug: "fragrances-hero",
@@ -173,7 +173,7 @@ export const dashboardGroups = [
   },
   {
     title: "Contact Page",
-    app: "contact",
+
     sections: [
       {
         slug: "contact-hero",
@@ -216,12 +216,7 @@ export const dashboardGroups = [
 ];
 
 export const dashboardSections = dashboardGroups.flatMap((group) =>
-  group.sections.map((section) => ({
-    ...section,
-    group: group.title,
-    app: group.app,
-    mode: section.manager ? "List" : "Singleton",
-  })),
+  group.sections.map((section) => ({ ...section, group: group.title })),
 );
 
 export const findSection = (slug) => dashboardSections.find((section) => section.slug === slug);

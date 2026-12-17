@@ -18,7 +18,8 @@ export function readError(error) {
     );
     const general = data.detail ?? [].concat(data.non_field_errors ?? []).join(" ");
     const message =
-      general || (Object.keys(fields).length ? "Please fix the highlighted fields." : error.message);
+      general ||
+      (Object.keys(fields).length ? "Please fix the highlighted fields." : error.message);
 
     return { message, fields };
   }
@@ -41,14 +42,6 @@ export function PageHeader({ section, actions }) {
         </nav>
         <h1 className="text-2xl font-semibold text-[#18181B]">{section.title}</h1>
         <p className="text-sm text-[#71717A]">{section.description}</p>
-        <div className="flex flex-wrap gap-2">
-          <span className="rounded-full bg-[#F4F4F5] px-2.5 py-1 text-xs font-medium text-[#52525B]">
-            App: {section.app}
-          </span>
-          <span className="rounded-full bg-[#3B0A1E]/8 px-2.5 py-1 text-xs font-medium text-[#3B0A1E]">
-            {section.mode}
-          </span>
-        </div>
       </div>
       {actions}
     </div>
