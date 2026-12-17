@@ -5,13 +5,18 @@ import Image from "next/image";
 import { RecordForm } from "@/components/dashboard/SectionEditor";
 import {
   Card,
+  ConfirmDialog,
   Loading,
+  Modal,
   Notice,
   PageHeader,
+  Pagination,
+  SearchInput,
   SmallButton,
   readError,
+  useSearchPages,
 } from "@/components/dashboard/DashboardUI";
-import { api, mediaUrl, toArray } from "@/lib/api";
+import { api, mediaUrl } from "@/lib/api";
 
 const familyFields = [
   { name: "name", label: "Name", type: "text", required: true },
@@ -23,15 +28,17 @@ const familyFields = [
 export default function FamilyManager({ section }) {
   const [families, setFamilies] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const list = useSearchPages(families ?? []);
 
   useEffect(() => {
     let active = true;
 
     api.families
       .list()
-      .then((data) => active && setFamilies(toArray(data)))
+      .then((data) => active && setFamilies(data))
       .catch((error) => {
         if (!active) return;
         setFamilies([]);
@@ -43,12 +50,22 @@ export default function FamilyManager({ section }) {
     };
   }, [reloadKey]);
 
-  const reload = (nextSelected) => {
-    setSelected(nextSelected);
+  const reload = (text) => {
+    setEditing(null);
+    setDeleting(null);
+    if (text) setNotice({ type: "success", text });
     setReloadKey((key) => key + 1);
   };
 
-  const current = families?.find((family) => family.id === selected);
+  const remove = async () => {
+    try {
+      await api.families.remove(deleting.id);
+      reload(deleting.name + " deleted.");
+    } catch (error) {
+      setDeleting(null);
+      setNotice({ type: "error", text: readError(error).message });
+    }
+  };
 
   return (
     <>
@@ -61,73 +78,82 @@ export default function FamilyManager({ section }) {
 
         {families && (
           <Card
-            title={`All Families (${families.length})`}
-            action={<SmallButton onClick={() => setSelected("new")}>+ Add Family</SmallButton>}
+            title={"All Families (" + families.length + ")"}
+            action={<SmallButton onClick={() => setEditing("new")}>+ Add Family</SmallButton>}
           >
-            {families.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[#A1A1AA]">No families yet.</p>
+            <div className="mb-5">
+              <SearchInput value={list.query} onChange={list.setQuery} />
+            </div>
+
+            {list.total === 0 ? (
+              <p className="py-6 text-center text-sm text-[#A1A1AA]">
+                {list.query ? "No family matches this name." : "No families yet."}
+              </p>
             ) : (
               <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {families.map((family) => (
-                  <li key={family.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(family.id)}
-                      className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left ${selected === family.id ? "border-[#3B0A1E] bg-[#3B0A1E]/4" : "border-[#E4E4E7] hover:bg-[#FAFAFA]"}`}
-                    >
-                      <span className="relative size-12 shrink-0 overflow-hidden rounded-md bg-[#F4F4F5]">
-                        {family.picture && (
-                          <Image
-                            src={mediaUrl(family.picture)}
-                            alt=""
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        )}
+                {list.visible.map((family) => (
+                  <li
+                    key={family.id}
+                    className="flex items-center gap-3 rounded-lg border border-[#E4E4E7] p-3"
+                  >
+                    <span className="relative size-12 shrink-0 overflow-hidden rounded-md bg-[#F4F4F5]">
+                      {family.picture && (
+                        <Image
+                          src={mediaUrl(family.picture)}
+                          alt=""
+                          fill
+                          unoptimized
+                          className="object-cover"
+                        />
+                      )}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-sm font-medium text-[#18181B]">
+                        {family.name}
                       </span>
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium text-[#18181B]">
-                          {family.name}
-                        </span>
-                        <span className="truncate text-xs text-[#71717A]">
-                          {family.title || "-"}
-                        </span>
-                      </span>
-                    </button>
+                      <span className="truncate text-xs text-[#71717A]">{family.title || "-"}</span>
+                    </span>
+                    <div className="flex shrink-0 gap-2">
+                      <SmallButton onClick={() => setEditing(family)}>Edit</SmallButton>
+                      <SmallButton tone="danger" onClick={() => setDeleting(family)}>
+                        Delete
+                      </SmallButton>
+                    </div>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
-        )}
 
-        {selected === "new" && (
-          <Card title="New Family">
-            <RecordForm
-              key="new"
-              fields={familyFields}
-              record={null}
-              createLabel="Create family"
-              onCreate={(body) => api.families.create(body)}
-              onDone={(created) => reload(created?.id ?? null)}
-            />
-          </Card>
-        )}
-
-        {current && (
-          <Card title={`Edit: ${current.name}`}>
-            <RecordForm
-              key={current.id}
-              fields={familyFields}
-              record={current}
-              onUpdate={(body) => api.families.update(current.id, body)}
-              onDelete={() => api.families.remove(current.id)}
-              onDone={(result) => reload(result === null ? null : current.id)}
-            />
+            <Pagination page={list.page} pages={list.pages} onChange={list.setPage} />
           </Card>
         )}
       </div>
+
+      {editing && (
+        <Modal
+          title={editing === "new" ? "New Family" : "Edit: " + editing.name}
+          onClose={() => setEditing(null)}
+        >
+          <RecordForm
+            key={editing === "new" ? "new" : editing.id}
+            fields={familyFields}
+            record={editing === "new" ? null : editing}
+            createLabel="Create family"
+            onCreate={(body) => api.families.create(body)}
+            onUpdate={(body) => api.families.update(editing.id, body)}
+            onDone={() => reload(editing === "new" ? "Family created." : "Family saved.")}
+            onCancel={() => setEditing(null)}
+          />
+        </Modal>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          text={"Delete " + deleting.name + "? This cannot be undone."}
+          onConfirm={remove}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

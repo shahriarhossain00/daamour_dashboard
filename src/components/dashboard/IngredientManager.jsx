@@ -4,13 +4,18 @@ import { useEffect, useState } from "react";
 import { RecordForm } from "@/components/dashboard/SectionEditor";
 import {
   Card,
+  ConfirmDialog,
   Loading,
+  Modal,
   Notice,
   PageHeader,
+  Pagination,
+  SearchInput,
   SmallButton,
   readError,
+  useSearchPages,
 } from "@/components/dashboard/DashboardUI";
-import { api, toArray } from "@/lib/api";
+import { api } from "@/lib/api";
 
 const ingredientFields = [
   { name: "name", label: "Name", type: "text", required: true },
@@ -20,14 +25,17 @@ const ingredientFields = [
 export default function IngredientManager({ section }) {
   const [ingredients, setIngredients] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const list = useSearchPages(ingredients ?? []);
 
   useEffect(() => {
     let active = true;
 
     api.ingredients
       .list()
-      .then((data) => active && setIngredients(toArray(data)))
+      .then((data) => active && setIngredients(data))
       .catch((error) => {
         if (!active) return;
         setIngredients([]);
@@ -39,16 +47,19 @@ export default function IngredientManager({ section }) {
     };
   }, [reloadKey]);
 
-  const reload = () => setReloadKey((key) => key + 1);
+  const reload = (text) => {
+    setEditing(null);
+    setDeleting(null);
+    if (text) setNotice({ type: "success", text });
+    setReloadKey((key) => key + 1);
+  };
 
-  const remove = async (item) => {
-    if (!window.confirm(`Delete ${item.name}?`)) return;
-
+  const remove = async () => {
     try {
-      await api.ingredients.remove(item.id);
-      setNotice({ type: "success", text: `${item.name} deleted.` });
-      reload();
+      await api.ingredients.remove(deleting.id);
+      reload(deleting.name + " deleted.");
     } catch (error) {
+      setDeleting(null);
       setNotice({ type: "error", text: readError(error).message });
     }
   };
@@ -63,12 +74,21 @@ export default function IngredientManager({ section }) {
         {!ingredients && <Loading />}
 
         {ingredients && (
-          <Card title={`All Ingredients (${ingredients.length})`}>
-            {ingredients.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[#A1A1AA]">No ingredients yet.</p>
+          <Card
+            title={"All Ingredients (" + ingredients.length + ")"}
+            action={<SmallButton onClick={() => setEditing("new")}>+ Add Ingredient</SmallButton>}
+          >
+            <div className="mb-5">
+              <SearchInput value={list.query} onChange={list.setQuery} />
+            </div>
+
+            {list.total === 0 ? (
+              <p className="py-6 text-center text-sm text-[#A1A1AA]">
+                {list.query ? "No ingredient matches this name." : "No ingredients yet."}
+              </p>
             ) : (
               <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {ingredients.map((item) => (
+                {list.visible.map((item) => (
                   <li
                     key={item.id}
                     className="flex items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] p-3"
@@ -81,28 +101,48 @@ export default function IngredientManager({ section }) {
                         {item.description || "-"}
                       </span>
                     </span>
-                    <SmallButton tone="danger" onClick={() => remove(item)}>
-                      Delete
-                    </SmallButton>
+                    <div className="flex shrink-0 gap-2">
+                      <SmallButton onClick={() => setEditing(item)}>Edit</SmallButton>
+                      <SmallButton tone="danger" onClick={() => setDeleting(item)}>
+                        Delete
+                      </SmallButton>
+                    </div>
                   </li>
                 ))}
               </ul>
             )}
+
+            <Pagination page={list.page} pages={list.pages} onChange={list.setPage} />
           </Card>
         )}
+      </div>
 
-        <Card title="New Ingredient">
+      {editing && (
+        <Modal
+          title={editing === "new" ? "New Ingredient" : "Edit: " + editing.name}
+          onClose={() => setEditing(null)}
+        >
           <RecordForm
-            key={reloadKey}
+            key={editing === "new" ? "new" : editing.id}
             json
             fields={ingredientFields}
-            record={null}
+            record={editing === "new" ? null : editing}
             createLabel="Create ingredient"
             onCreate={(body) => api.ingredients.create(body)}
-            onDone={reload}
+            onUpdate={(body) => api.ingredients.update(editing.id, body)}
+            onDone={() => reload(editing === "new" ? "Ingredient created." : "Ingredient saved.")}
+            onCancel={() => setEditing(null)}
           />
-        </Card>
-      </div>
+        </Modal>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          text={"Delete " + deleting.name + "? This cannot be undone."}
+          onConfirm={remove}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

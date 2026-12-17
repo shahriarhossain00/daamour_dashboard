@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import FormField from "@/components/dashboard/FormField";
 import {
   Card,
+  ConfirmDialog,
   Loading,
   Notice,
   PageHeader,
@@ -112,8 +113,10 @@ export function RecordForm({
   onUpdate,
   onDelete,
   onDone,
+  onCancel,
 }) {
   const [values, setValues] = useState(() => toValues(fields, record));
+  const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
   const [errors, setErrors] = useState({});
@@ -147,8 +150,7 @@ export function RecordForm({
   };
 
   const remove = async () => {
-    if (!window.confirm("Delete this record? This cannot be undone.")) return;
-
+    setConfirming(false);
     setSaving(true);
     setNotice(null);
 
@@ -178,12 +180,25 @@ export function RecordForm({
         <PrimaryButton onClick={save} disabled={saving}>
           {saving ? "Saving..." : create ? createLabel : "Save changes"}
         </PrimaryButton>
+        {onCancel && (
+          <SmallButton onClick={onCancel} disabled={saving}>
+            Cancel
+          </SmallButton>
+        )}
         {!create && onDelete && (
-          <SmallButton tone="danger" onClick={remove} disabled={saving}>
+          <SmallButton tone="danger" onClick={() => setConfirming(true)} disabled={saving}>
             Delete
           </SmallButton>
         )}
       </div>
+
+      {confirming && (
+        <ConfirmDialog
+          text="Delete this record? This cannot be undone."
+          onConfirm={remove}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </div>
   );
 }

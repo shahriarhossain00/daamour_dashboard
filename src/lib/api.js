@@ -99,11 +99,20 @@ function dedupe(key, run) {
 const get = (path) => dedupe(`public:${path}`, () => request(path));
 const authGet = (path) => dedupe(`auth:${path}`, () => request(path, { auth: true }));
 
+async function readAll(read, base) {
+  const items = [];
+  for (let page = 1; ; page += 1) {
+    const data = await read(base + "?page=" + page);
+    items.push(...toArray(data));
+    if (Array.isArray(data) || !data?.next) return items;
+  }
+}
+
 const collection = (base, { authRead = false } = {}) => {
   const read = authRead ? authGet : get;
 
   return {
-    list: () => read(base),
+    list: () => readAll(read, base),
     create: (body) => post(base, body),
     update: (id, body) => patch(`${base}${id}/`, body),
     remove: (id) => del(`${base}${id}/`),

@@ -5,12 +5,17 @@ import Image from "next/image";
 import { RecordForm } from "@/components/dashboard/SectionEditor";
 import {
   Card,
+  ConfirmDialog,
   Loading,
+  Modal,
   Notice,
   PageHeader,
+  Pagination,
+  SearchInput,
   SmallButton,
   isNotFound,
   readError,
+  useSearchPages,
 } from "@/components/dashboard/DashboardUI";
 import {
   api,
@@ -102,6 +107,7 @@ const unless404 = (promise) =>
 function PicturesTab({ product, onChanged }) {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(null);
   const pictures = productPictures(product);
 
   const run = async (action, text) => {
@@ -159,10 +165,7 @@ function PicturesTab({ product, onChanged }) {
               <SmallButton
                 tone="danger"
                 disabled={busy || !picture.id}
-                onClick={() =>
-                  window.confirm("Delete this picture?") &&
-                  run(() => api.pictures.remove(picture.id), "Picture deleted.")
-                }
+                onClick={() => setDeleting(picture)}
               >
                 Delete
               </SmallButton>
@@ -185,6 +188,18 @@ function PicturesTab({ product, onChanged }) {
           + Add Pictures
         </SmallButton>
       </div>
+
+      {deleting && (
+        <ConfirmDialog
+          text="Delete this picture? This cannot be undone."
+          onConfirm={() => {
+            const id = deleting.id;
+            setDeleting(null);
+            return run(() => api.pictures.remove(id), "Picture deleted.");
+          }}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </div>
   );
 }
@@ -210,10 +225,10 @@ function LayersTab({ productId }) {
               {capitalize(type)} Layer {layer ? "" : "(not created)"}
             </h3>
             <RecordForm
-              key={layer?.id ?? `new-${type}`}
+              key={layer?.id ?? "new-" + type}
               fields={layerFields}
               record={layer ?? null}
-              createLabel={`Create ${type} layer`}
+              createLabel={"Create " + type + " layer"}
               createExtra={{ layer_type: type }}
               onCreate={(body) => api.layers.create(productId, body)}
               onUpdate={(body) => api.layers.update(layer.id, body)}
@@ -288,6 +303,7 @@ export default function ProductManager({ section }) {
   const [selected, setSelected] = useState(null);
   const [tab, setTab] = useState(tabs[0]);
   const [notice, setNotice] = useState(null);
+  const [deleting, setDeleting] = useState(null);
 
   const { data, error, reload } = useLoad(
     useCallback(
@@ -301,6 +317,7 @@ export default function ProductManager({ section }) {
   const ingredients = toArray(data?.[2]);
   const product = products.find((item) => item.id === selected);
   const options = { fragrance_families: families, ingredients };
+  const list = useSearchPages(products);
 
   const open = (id) => {
     setSelected(id);
@@ -308,15 +325,17 @@ export default function ProductManager({ section }) {
     setNotice(null);
   };
 
-  const removeProduct = async (item) => {
-    if (!window.confirm(`Delete ${item.name}? This cannot be undone.`)) return;
+  const removeProduct = async () => {
+    const item = deleting;
     try {
       await api.products.remove(item.id);
-      setNotice({ type: "success", text: `${item.name} deleted.` });
+      setNotice({ type: "success", text: item.name + " deleted." });
       if (selected === item.id) setSelected(null);
       reload();
     } catch (deleteError) {
       setNotice({ type: "error", text: readError(deleteError).message });
+    } finally {
+      setDeleting(null);
     }
   };
 
@@ -331,16 +350,21 @@ export default function ProductManager({ section }) {
 
         {data && (
           <Card
-            title={`All Products (${products.length})`}
+            title={"All Products (" + products.length + ")"}
             action={<SmallButton onClick={() => open("new")}>+ Add Product</SmallButton>}
           >
-            {products.length === 0 ? (
+            <div className="mb-5">
+              <SearchInput value={list.query} onChange={list.setQuery} />
+            </div>
+
+            {list.total === 0 ? (
               <p className="py-6 text-center text-sm text-[#A1A1AA]">
-                No products yet. Create fragrance families and ingredients first, then add a
-                product.
+                {list.query
+                  ? "No product matches this name."
+                  : "No products yet. Create fragrance families and ingredients first, then add a product."}
               </p>
             ) : (
-              <div className="-mx-5 -my-5 overflow-x-auto">
+              <div className="-mx-5 overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead className="bg-[#FAFAFA] text-xs text-[#71717A] uppercase">
                     <tr>
@@ -352,11 +376,8 @@ export default function ProductManager({ section }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {products.map((item) => (
-                      <tr
-                        key={item.id}
-                        className={`border-t border-[#F4F4F5] ${item.id === selected ? "bg-[#3B0A1E]/4" : ""}`}
-                      >
+                    {list.visible.map((item) => (
+                      <tr key={item.id} className="border-t border-[#F4F4F5]">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-3">
                             <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-[#F4F4F5]">
@@ -396,7 +417,7 @@ export default function ProductManager({ section }) {
                         <td className="px-5 py-3">
                           <div className="flex justify-end gap-2">
                             <SmallButton onClick={() => open(item.id)}>Edit</SmallButton>
-                            <SmallButton tone="danger" onClick={() => removeProduct(item)}>
+                            <SmallButton tone="danger" onClick={() => setDeleting(item)}>
                               Delete
                             </SmallButton>
                           </div>
@@ -407,63 +428,80 @@ export default function ProductManager({ section }) {
                 </table>
               </div>
             )}
-          </Card>
-        )}
 
-        {selected === "new" && (
-          <Card title="New Product">
-            <RecordForm
-              key="new"
-              fields={createFields}
-              record={null}
-              options={options}
-              createLabel="Create product"
-              onCreate={(body) => api.products.create(body)}
-              onDone={(created) => {
-                reload();
-                open(created?.id ?? null);
-              }}
-            />
-          </Card>
-        )}
-
-        {product && (
-          <Card title={`Edit: ${product.name}`}>
-            <div className="-mx-5 -mt-5 mb-6 flex gap-1 overflow-x-auto border-b border-[#F4F4F5] px-5">
-              {tabs.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => setTab(name)}
-                  className={`shrink-0 border-b-2 px-3 py-3 text-sm font-medium ${tab === name ? "border-[#3B0A1E] text-[#3B0A1E]" : "border-transparent text-[#71717A] hover:text-[#18181B]"}`}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-
-            {tab === "Basic Info" && (
-              <RecordForm
-                key={product.id}
-                fields={basicFields}
-                record={product}
-                options={options}
-                onUpdate={(body) => api.products.update(product.id, body)}
-                onDelete={() => api.products.remove(product.id)}
-                onDone={(result) => {
-                  if (result === null) setSelected(null);
-                  reload();
-                }}
-              />
-            )}
-
-            {tab === "Pictures" && <PicturesTab product={product} onChanged={reload} />}
-            {tab === "Fragrance Layers" && <LayersTab productId={product.id} />}
-            {tab === "Discover Layer" && <DiscoverTab productId={product.id} />}
-            {tab === "Impression" && <ImpressionTab productId={product.id} />}
+            <Pagination page={list.page} pages={list.pages} onChange={list.setPage} />
           </Card>
         )}
       </div>
+
+      {selected === "new" && (
+        <Modal title="New Product" wide onClose={() => setSelected(null)}>
+          <RecordForm
+            key="new"
+            fields={createFields}
+            record={null}
+            options={options}
+            createLabel="Create product"
+            onCreate={(body) => api.products.create(body)}
+            onDone={(created) => {
+              reload();
+              open(created?.id ?? null);
+            }}
+            onCancel={() => setSelected(null)}
+          />
+        </Modal>
+      )}
+
+      {product && (
+        <Modal title={"Edit: " + product.name} wide onClose={() => setSelected(null)}>
+          <div className="-mx-5 -mt-5 mb-6 flex gap-1 overflow-x-auto border-b border-[#F4F4F5] px-5">
+            {tabs.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setTab(name)}
+                className={
+                  "shrink-0 border-b-2 px-3 py-3 text-sm font-medium " +
+                  (tab === name
+                    ? "border-[#3B0A1E] text-[#3B0A1E]"
+                    : "border-transparent text-[#71717A] hover:text-[#18181B]")
+                }
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+
+          {tab === "Basic Info" && (
+            <RecordForm
+              key={product.id}
+              fields={basicFields}
+              record={product}
+              options={options}
+              onUpdate={(body) => api.products.update(product.id, body)}
+              onDelete={() => api.products.remove(product.id)}
+              onDone={(result) => {
+                if (result === null) setSelected(null);
+                reload();
+              }}
+              onCancel={() => setSelected(null)}
+            />
+          )}
+
+          {tab === "Pictures" && <PicturesTab product={product} onChanged={reload} />}
+          {tab === "Fragrance Layers" && <LayersTab productId={product.id} />}
+          {tab === "Discover Layer" && <DiscoverTab productId={product.id} />}
+          {tab === "Impression" && <ImpressionTab productId={product.id} />}
+        </Modal>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          text={"Delete " + deleting.name + "? This cannot be undone."}
+          onConfirm={removeProduct}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }
