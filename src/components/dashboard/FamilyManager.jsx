@@ -90,7 +90,9 @@ export default function FamilyManager({ section }) {
                         <span className="truncate text-sm font-medium text-[#18181B]">
                           {family.name}
                         </span>
-                        <span className="truncate text-xs text-[#71717A]">{family.title || "-"}</span>
+                        <span className="truncate text-xs text-[#71717A]">
+                          {family.title || "-"}
+                        </span>
                       </span>
                     </button>
                   </li>

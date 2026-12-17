@@ -75,7 +75,9 @@ function SidebarLinks({ pathname, onNavigate }) {
 function Brand() {
   return (
     <Link href="/dashboard" className="flex items-baseline gap-2">
-      <span className="font-(family-name:--font-cormorant) text-2xl font-medium text-white">d’Aamour</span>
+      <span className="font-(family-name:--font-cormorant) text-2xl font-medium text-white">
+        d’Aamour
+      </span>
       <span className="text-xs tracking-[0.15em] text-[#A1A1AA] uppercase">Dashboard</span>
     </Link>
   );
@@ -96,7 +98,12 @@ export default function DashboardSidebar() {
           className="flex size-10 items-center justify-center rounded-lg text-white hover:bg-white/10"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="M3 5h14M3 10h14M3 15h14"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
       </header>
