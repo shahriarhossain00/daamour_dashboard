@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, clearTokens } from "@/lib/api";
 
 export function readError(error) {
@@ -103,8 +103,10 @@ export function PrimaryButton({ children, onClick, disabled, type = "button" }) 
 
 export function SmallButton({ children, onClick, tone = "default", disabled }) {
   const tones = {
-    default: "border-[#E4E4E7] text-[#3F3F46] hover:bg-[#F4F4F5]",
-    danger: "border-[#FECACA] text-[#DC2626] hover:bg-[#FEF2F2]",
+    default: "border-[#E4E4E7] bg-white text-[#3F3F46] hover:bg-[#F4F4F5]",
+    primary: "border-[#3B0A1E] bg-[#3B0A1E] text-white hover:bg-[#2A0715]",
+    edit: "border-[#3B0A1E] bg-white text-[#3B0A1E] hover:bg-[#3B0A1E] hover:text-white",
+    danger: "border-[#DC2626] bg-white text-[#DC2626] hover:bg-[#DC2626] hover:text-white",
   };
 
   return (
@@ -113,7 +115,7 @@ export function SmallButton({ children, onClick, tone = "default", disabled }) {
       onClick={onClick}
       disabled={disabled}
       className={
-        "rounded-lg border bg-white px-3 py-1.5 text-xs font-medium disabled:opacity-50 " +
+        "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 " +
         tones[tone]
       }
     >
@@ -122,8 +124,59 @@ export function SmallButton({ children, onClick, tone = "default", disabled }) {
   );
 }
 
-export function Modal({ title, onClose, wide = false, children }) {
+let toasts = [];
+const toastListeners = new Set();
+const emitToasts = () => toastListeners.forEach((listener) => listener());
+const subscribeToasts = (listener) => {
+  toastListeners.add(listener);
+  return () => toastListeners.delete(listener);
+};
+const emptyToasts = [];
+
+export function toast(text, type = "success") {
+  const id = Date.now() + Math.random();
+  toasts = [...toasts, { id, text, type }];
+  emitToasts();
+  setTimeout(() => {
+    toasts = toasts.filter((item) => item.id !== id);
+    emitToasts();
+  }, 3000);
+}
+
+export function Toaster() {
+  const items = useSyncExternalStore(
+    subscribeToasts,
+    () => toasts,
+    () => emptyToasts,
+  );
+
+  const styles = {
+    success: "bg-[#166534]",
+    error: "bg-[#B91C1C]",
+    info: "bg-[#18181B]",
+  };
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex flex-col items-center gap-2 px-4">
+      {items.map((item) => (
+        <div
+          key={item.id}
+          role="status"
+          className={
+            "animate-toast rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-lg " +
+            styles[item.type]
+          }
+        >
+          {item.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Modal({ title, onClose, wide = false, tabs, children }) {
   const closeRef = useRef(onClose);
+  const panelRef = useRef(null);
 
   useEffect(() => {
     closeRef.current = onClose;
@@ -131,7 +184,9 @@ export function Modal({ title, onClose, wide = false, children }) {
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === "Escape") closeRef.current();
+      if (event.key !== "Escape") return;
+      const dialogs = document.querySelectorAll("[data-modal]");
+      if (dialogs[dialogs.length - 1] === panelRef.current) closeRef.current();
     };
     const previous = document.body.style.overflow;
     document.addEventListener("keydown", onKey);
@@ -145,15 +200,20 @@ export function Modal({ title, onClose, wide = false, children }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 md:p-10"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/40 p-4 backdrop-blur-sm"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
+        ref={panelRef}
+        data-modal=""
         role="dialog"
         aria-modal="true"
-        className={"w-full rounded-xl bg-white shadow-xl " + (wide ? "max-w-4xl" : "max-w-lg")}
+        className={
+          "flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl bg-white shadow-2xl " +
+          (wide ? "max-w-4xl" : "max-w-lg")
+        }
       >
-        <div className="flex items-center justify-between gap-4 border-b border-[#F4F4F5] px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#F4F4F5] px-5 py-4">
           <h2 className="text-base font-semibold text-[#18181B]">{title}</h2>
           <button
             type="button"
@@ -171,8 +231,17 @@ export function Modal({ title, onClose, wide = false, children }) {
             </svg>
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        {tabs && <div className="shrink-0 border-b border-[#F4F4F5] px-5">{tabs}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-5">{children}</div>
       </div>
+    </div>
+  );
+}
+
+export function ModalFooter({ children }) {
+  return (
+    <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 mt-2 flex flex-wrap justify-end gap-2 border-t border-[#F4F4F5] bg-white px-5 py-4">
+      {children}
     </div>
   );
 }
@@ -221,18 +290,31 @@ export function SearchInput({ value, onChange, placeholder = "Search by name..."
   );
 }
 
-export function Pagination({ page, pages, onChange }) {
+export function Pagination({ page, pages, total, onChange }) {
   if (pages <= 1) return null;
 
+  const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+
   return (
-    <div className="mt-5 flex items-center justify-between gap-3 text-sm text-[#71717A]">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#71717A]">
       <span>
         Page {page} of {pages}
+        {total !== undefined && " · " + total + " items"}
       </span>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-1">
         <SmallButton disabled={page === 1} onClick={() => onChange(page - 1)}>
           Previous
         </SmallButton>
+        {pages <= 7 &&
+          numbers.map((number) => (
+            <SmallButton
+              key={number}
+              tone={number === page ? "primary" : "default"}
+              onClick={() => onChange(number)}
+            >
+              {number}
+            </SmallButton>
+          ))}
         <SmallButton disabled={page === pages} onClick={() => onChange(page + 1)}>
           Next
         </SmallButton>

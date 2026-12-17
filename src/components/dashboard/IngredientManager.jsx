@@ -13,6 +13,7 @@ import {
   SearchInput,
   SmallButton,
   readError,
+  toast,
   useSearchPages,
 } from "@/components/dashboard/DashboardUI";
 import { api } from "@/lib/api";
@@ -28,7 +29,7 @@ export default function IngredientManager({ section }) {
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const list = useSearchPages(ingredients ?? []);
+  const list = useSearchPages(ingredients ?? [], 5);
 
   useEffect(() => {
     let active = true;
@@ -50,7 +51,7 @@ export default function IngredientManager({ section }) {
   const reload = (text) => {
     setEditing(null);
     setDeleting(null);
-    if (text) setNotice({ type: "success", text });
+    if (text) toast(text);
     setReloadKey((key) => key + 1);
   };
 
@@ -60,7 +61,7 @@ export default function IngredientManager({ section }) {
       reload(deleting.name + " deleted.");
     } catch (error) {
       setDeleting(null);
-      setNotice({ type: "error", text: readError(error).message });
+      toast(readError(error).message, "error");
     }
   };
 
@@ -76,7 +77,11 @@ export default function IngredientManager({ section }) {
         {ingredients && (
           <Card
             title={"All Ingredients (" + ingredients.length + ")"}
-            action={<SmallButton onClick={() => setEditing("new")}>+ Add Ingredient</SmallButton>}
+            action={
+              <SmallButton tone="primary" onClick={() => setEditing("new")}>
+                + Add Ingredient
+              </SmallButton>
+            }
           >
             <div className="mb-5">
               <SearchInput value={list.query} onChange={list.setQuery} />
@@ -87,11 +92,11 @@ export default function IngredientManager({ section }) {
                 {list.query ? "No ingredient matches this name." : "No ingredients yet."}
               </p>
             ) : (
-              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="flex flex-col gap-2">
                 {list.visible.map((item) => (
                   <li
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] p-3"
+                    className="flex items-center justify-between gap-4 rounded-lg border border-[#E4E4E7] px-4 py-3 transition-colors hover:border-[#E9C6D0] hover:bg-[#FDFAFB]"
                   >
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-medium text-[#18181B]">
@@ -102,7 +107,9 @@ export default function IngredientManager({ section }) {
                       </span>
                     </span>
                     <div className="flex shrink-0 gap-2">
-                      <SmallButton onClick={() => setEditing(item)}>Edit</SmallButton>
+                      <SmallButton tone="edit" onClick={() => setEditing(item)}>
+                        Edit
+                      </SmallButton>
                       <SmallButton tone="danger" onClick={() => setDeleting(item)}>
                         Delete
                       </SmallButton>
@@ -112,7 +119,12 @@ export default function IngredientManager({ section }) {
               </ul>
             )}
 
-            <Pagination page={list.page} pages={list.pages} onChange={list.setPage} />
+            <Pagination
+              page={list.page}
+              pages={list.pages}
+              total={list.total}
+              onChange={list.setPage}
+            />
           </Card>
         )}
       </div>

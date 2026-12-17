@@ -14,6 +14,7 @@ import {
   SearchInput,
   SmallButton,
   readError,
+  toast,
   useSearchPages,
 } from "@/components/dashboard/DashboardUI";
 import { api, mediaUrl } from "@/lib/api";
@@ -31,7 +32,7 @@ export default function FamilyManager({ section }) {
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const list = useSearchPages(families ?? []);
+  const list = useSearchPages(families ?? [], 5);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +54,7 @@ export default function FamilyManager({ section }) {
   const reload = (text) => {
     setEditing(null);
     setDeleting(null);
-    if (text) setNotice({ type: "success", text });
+    if (text) toast(text);
     setReloadKey((key) => key + 1);
   };
 
@@ -63,7 +64,7 @@ export default function FamilyManager({ section }) {
       reload(deleting.name + " deleted.");
     } catch (error) {
       setDeleting(null);
-      setNotice({ type: "error", text: readError(error).message });
+      toast(readError(error).message, "error");
     }
   };
 
@@ -79,7 +80,11 @@ export default function FamilyManager({ section }) {
         {families && (
           <Card
             title={"All Families (" + families.length + ")"}
-            action={<SmallButton onClick={() => setEditing("new")}>+ Add Family</SmallButton>}
+            action={
+              <SmallButton tone="primary" onClick={() => setEditing("new")}>
+                + Add Family
+              </SmallButton>
+            }
           >
             <div className="mb-5">
               <SearchInput value={list.query} onChange={list.setQuery} />
@@ -90,11 +95,11 @@ export default function FamilyManager({ section }) {
                 {list.query ? "No family matches this name." : "No families yet."}
               </p>
             ) : (
-              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="flex flex-col gap-2">
                 {list.visible.map((family) => (
                   <li
                     key={family.id}
-                    className="flex items-center gap-3 rounded-lg border border-[#E4E4E7] p-3"
+                    className="flex items-center gap-4 rounded-lg border border-[#E4E4E7] px-4 py-3 transition-colors hover:border-[#E9C6D0] hover:bg-[#FDFAFB]"
                   >
                     <span className="relative size-12 shrink-0 overflow-hidden rounded-md bg-[#F4F4F5]">
                       {family.picture && (
@@ -114,7 +119,9 @@ export default function FamilyManager({ section }) {
                       <span className="truncate text-xs text-[#71717A]">{family.title || "-"}</span>
                     </span>
                     <div className="flex shrink-0 gap-2">
-                      <SmallButton onClick={() => setEditing(family)}>Edit</SmallButton>
+                      <SmallButton tone="edit" onClick={() => setEditing(family)}>
+                        Edit
+                      </SmallButton>
                       <SmallButton tone="danger" onClick={() => setDeleting(family)}>
                         Delete
                       </SmallButton>
@@ -124,7 +131,12 @@ export default function FamilyManager({ section }) {
               </ul>
             )}
 
-            <Pagination page={list.page} pages={list.pages} onChange={list.setPage} />
+            <Pagination
+              page={list.page}
+              pages={list.pages}
+              total={list.total}
+              onChange={list.setPage}
+            />
           </Card>
         )}
       </div>

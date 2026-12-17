@@ -15,6 +15,7 @@ import {
   SmallButton,
   isNotFound,
   readError,
+  toast,
   useSearchPages,
 } from "@/components/dashboard/DashboardUI";
 import {
@@ -115,10 +116,12 @@ function PicturesTab({ product, onChanged }) {
     setNotice(null);
     try {
       await action();
-      setNotice({ type: "success", text });
+      toast(text);
       onChanged();
     } catch (error) {
-      setNotice({ type: "error", text: readError(error).message });
+      const { message } = readError(error);
+      setNotice({ type: "error", text: message });
+      toast(message, "error");
     } finally {
       setBusy(false);
     }
@@ -150,6 +153,7 @@ function PicturesTab({ product, onChanged }) {
             </div>
             <div className="flex gap-2">
               <SmallButton
+                tone="edit"
                 disabled={busy || !picture.id}
                 onClick={() =>
                   pickFiles(false, ([file]) =>
@@ -175,6 +179,7 @@ function PicturesTab({ product, onChanged }) {
       </ul>
       <div>
         <SmallButton
+          tone="primary"
           disabled={busy}
           onClick={() =>
             pickFiles(true, (files) =>
@@ -329,11 +334,11 @@ export default function ProductManager({ section }) {
     const item = deleting;
     try {
       await api.products.remove(item.id);
-      setNotice({ type: "success", text: item.name + " deleted." });
+      toast(item.name + " deleted.");
       if (selected === item.id) setSelected(null);
       reload();
     } catch (deleteError) {
-      setNotice({ type: "error", text: readError(deleteError).message });
+      toast(readError(deleteError).message, "error");
     } finally {
       setDeleting(null);
     }
@@ -351,7 +356,11 @@ export default function ProductManager({ section }) {
         {data && (
           <Card
             title={"All Products (" + products.length + ")"}
-            action={<SmallButton onClick={() => open("new")}>+ Add Product</SmallButton>}
+            action={
+              <SmallButton tone="primary" onClick={() => open("new")}>
+                + Add Product
+              </SmallButton>
+            }
           >
             <div className="mb-5">
               <SearchInput value={list.query} onChange={list.setQuery} />
@@ -377,7 +386,10 @@ export default function ProductManager({ section }) {
                   </thead>
                   <tbody>
                     {list.visible.map((item) => (
-                      <tr key={item.id} className="border-t border-[#F4F4F5]">
+                      <tr
+                        key={item.id}
+                        className="border-t border-[#F4F4F5] transition-colors hover:bg-[#FDFAFB]"
+                      >
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-3">
                             <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-[#F4F4F5]">
@@ -416,7 +428,9 @@ export default function ProductManager({ section }) {
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex justify-end gap-2">
-                            <SmallButton onClick={() => open(item.id)}>Edit</SmallButton>
+                            <SmallButton tone="edit" onClick={() => open(item.id)}>
+                              Edit
+                            </SmallButton>
                             <SmallButton tone="danger" onClick={() => setDeleting(item)}>
                               Delete
                             </SmallButton>
@@ -429,7 +443,12 @@ export default function ProductManager({ section }) {
               </div>
             )}
 
-            <Pagination page={list.page} pages={list.pages} onChange={list.setPage} />
+            <Pagination
+              page={list.page}
+              pages={list.pages}
+              total={list.total}
+              onChange={list.setPage}
+            />
           </Card>
         )}
       </div>
@@ -453,25 +472,30 @@ export default function ProductManager({ section }) {
       )}
 
       {product && (
-        <Modal title={"Edit: " + product.name} wide onClose={() => setSelected(null)}>
-          <div className="-mx-5 -mt-5 mb-6 flex gap-1 overflow-x-auto border-b border-[#F4F4F5] px-5">
-            {tabs.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setTab(name)}
-                className={
-                  "shrink-0 border-b-2 px-3 py-3 text-sm font-medium " +
-                  (tab === name
-                    ? "border-[#3B0A1E] text-[#3B0A1E]"
-                    : "border-transparent text-[#71717A] hover:text-[#18181B]")
-                }
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-
+        <Modal
+          title={"Edit: " + product.name}
+          wide
+          onClose={() => setSelected(null)}
+          tabs={
+            <div className="flex gap-1 overflow-x-auto">
+              {tabs.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setTab(name)}
+                  className={
+                    "shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition-colors " +
+                    (tab === name
+                      ? "border-[#3B0A1E] text-[#3B0A1E]"
+                      : "border-transparent text-[#71717A] hover:text-[#18181B]")
+                  }
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          }
+        >
           {tab === "Basic Info" && (
             <RecordForm
               key={product.id}

@@ -6,12 +6,14 @@ import {
   Card,
   ConfirmDialog,
   Loading,
+  ModalFooter,
   Notice,
   PageHeader,
   PrimaryButton,
   SmallButton,
   isNotFound,
   readError,
+  toast,
 } from "@/components/dashboard/DashboardUI";
 import { api, toArray, toFormData } from "@/lib/api";
 
@@ -138,12 +140,13 @@ export function RecordForm({
 
     try {
       const result = create ? await onCreate(body) : await onUpdate(body);
-      setNotice({ type: "success", text: create ? "Created." : "Saved." });
+      toast(create ? "Created successfully." : "Changes saved.");
       onDone?.(result);
     } catch (error) {
       const { message, fields: fieldErrors } = readError(error);
       setErrors(fieldErrors);
       setNotice({ type: "error", text: message });
+      toast(message, "error");
     } finally {
       setSaving(false);
     }
@@ -156,13 +159,34 @@ export function RecordForm({
 
     try {
       await onDelete();
+      toast("Deleted successfully.");
       onDone?.(null);
     } catch (error) {
-      setNotice({ type: "error", text: readError(error).message });
+      const { message } = readError(error);
+      setNotice({ type: "error", text: message });
+      toast(message, "error");
     } finally {
       setSaving(false);
     }
   };
+
+  const buttons = (
+    <>
+      {!create && onDelete && (
+        <SmallButton tone="danger" onClick={() => setConfirming(true)} disabled={saving}>
+          Delete
+        </SmallButton>
+      )}
+      {onCancel && (
+        <SmallButton onClick={onCancel} disabled={saving}>
+          Cancel
+        </SmallButton>
+      )}
+      <PrimaryButton onClick={save} disabled={saving}>
+        {saving ? "Saving..." : create ? createLabel : "Save changes"}
+      </PrimaryButton>
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -176,21 +200,11 @@ export function RecordForm({
         onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))}
       />
 
-      <div className="flex flex-wrap gap-2">
-        <PrimaryButton onClick={save} disabled={saving}>
-          {saving ? "Saving..." : create ? createLabel : "Save changes"}
-        </PrimaryButton>
-        {onCancel && (
-          <SmallButton onClick={onCancel} disabled={saving}>
-            Cancel
-          </SmallButton>
-        )}
-        {!create && onDelete && (
-          <SmallButton tone="danger" onClick={() => setConfirming(true)} disabled={saving}>
-            Delete
-          </SmallButton>
-        )}
-      </div>
+      {onCancel ? (
+        <ModalFooter>{buttons}</ModalFooter>
+      ) : (
+        <div className="flex justify-end gap-2">{buttons}</div>
+      )}
 
       {confirming && (
         <ConfirmDialog
@@ -266,12 +280,13 @@ export default function SectionEditor({ section }) {
     try {
       if (create) await api[section.resource].create(body);
       else await api[section.resource].update(body);
-      setNotice({ type: "success", text: "Saved. The website now shows this content." });
+      toast("Saved. The website now shows this content.");
       setReloadKey((key) => key + 1);
     } catch (error) {
       const { message, fields } = readError(error);
       setErrors(fields);
       setNotice({ type: "error", text: message });
+      toast(message, "error");
     } finally {
       setSaving(false);
     }

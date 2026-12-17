@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
+import { Toaster } from "@/components/dashboard/DashboardUI";
 import { AUTH_EVENT, TOKEN_KEY } from "@/lib/api";
 
 const subscribe = (callback) => {
@@ -42,6 +43,7 @@ export default function DashboardShell({ children }) {
     <div className="min-h-screen lg:flex">
       <DashboardSidebar />
       <main className="min-w-0 flex-1">{children}</main>
+      <Toaster />
     </div>
   );
 }
