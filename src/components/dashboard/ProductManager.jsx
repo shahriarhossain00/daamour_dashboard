@@ -81,7 +81,30 @@ const impressionFields = [
   { name: "impression_keywords", label: "Keywords", type: "tags", required: true },
   { name: "impression_pic", label: "Picture", type: "image", required: true },
 ];
+function toIds(values, options) {
+  return toArray(values)
+    .map((value) => {
+      if (value && typeof value === "object") return value.id;
+      const match = options.find(
+        (option) =>
+          String(option.id) === String(value) ||
+          String(option.name).toLowerCase() === String(value).toLowerCase(),
+      );
+      return match ? match.id : null;
+    })
+    .filter((id) => id != null);
+}
 
+function toEditable(product, families, ingredients) {
+  return {
+    ...product,
+    fragrance_families: toIds(
+      product.all_fragrance_families ?? product.fragrance_families,
+      families,
+    ),
+    ingredients: toIds(product.all_ingredients ?? product.ingredients, ingredients),
+  };
+}
 function useLoad(loader) {
   const [state, setState] = useState({ data: undefined, error: null });
   const [version, setVersion] = useState(0);
