@@ -79,8 +79,21 @@ const impressionFields = [
   { name: "impression_button_text", label: "Button Text", type: "text", required: true },
   { name: "impression_description", label: "Description", type: "textarea", required: true },
   { name: "impression_keywords", label: "Keywords", type: "tags", required: true },
+  {
+    name: "signature_notes_count",
+    label: "Signature Notes Count",
+    type: "number",
+    required: true,
+  },
+  {
+    name: "fragrance_layers_count",
+    label: "Fragrance Layers Count",
+    type: "number",
+    required: true,
+  },
   { name: "impression_pic", label: "Picture", type: "image", required: true },
 ];
+
 function toIds(values, options) {
   return toArray(values)
     .map((value) => {
@@ -105,6 +118,7 @@ function toEditable(product, families, ingredients) {
     ingredients: toIds(product.all_ingredients ?? product.ingredients, ingredients),
   };
 }
+
 function useLoad(loader) {
   const [state, setState] = useState({ data: undefined, error: null });
   const [version, setVersion] = useState(0);

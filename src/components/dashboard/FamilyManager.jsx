@@ -17,11 +17,11 @@ import {
   toast,
   useSearchPages,
 } from "@/components/dashboard/DashboardUI";
-import { api, mediaUrl } from "@/lib/api";
+import { api, mediaUrl, toArray } from "@/lib/api";
 
 const familyFields = [
   { name: "name", label: "Name", type: "text", required: true },
-  { name: "title", label: "Title (e.g. Deep & Grounded)", type: "text" },
+  { name: "keywords", label: "Keywords (e.g. Vibrant, Elegant)", type: "tags", repeat: true },
   { name: "description", label: "Description", type: "textarea" },
   { name: "picture", label: "Picture", type: "image" },
 ];
@@ -116,7 +116,9 @@ export default function FamilyManager({ section }) {
                       <span className="truncate text-sm font-medium text-[#18181B]">
                         {family.name}
                       </span>
-                      <span className="truncate text-xs text-[#71717A]">{family.title || "-"}</span>
+                      <span className="truncate text-xs text-[#71717A]">
+                        {toArray(family.keywords).join(" • ") || "-"}
+                      </span>
                     </span>
                     <div className="flex shrink-0 gap-2">
                       <SmallButton tone="edit" onClick={() => setEditing(family)}>

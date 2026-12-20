@@ -51,6 +51,21 @@ export const dashboardGroups = [
         fields: [{ name: "products", label: "Product", type: "product", required: true }],
       },
       {
+        slug: "home-discover-more",
+        title: "Discover More",
+        description:
+          "A fragrance with a presence block. Its family circles and keyword chips come from the selected product.",
+        resource: "discoverMore",
+        body: "json",
+        fields: [
+          { name: "title1", label: "Title", type: "textarea", required: true },
+          { name: "description1", label: "Description", type: "textarea", required: true },
+          { name: "product", label: "Product", type: "product", required: true },
+          { name: "cta_title", label: "Button Text", type: "text", required: true },
+          { name: "cta_link", label: "Button Link", type: "url", required: true },
+        ],
+      },
+      {
         slug: "home-footer",
         title: "Footer",
         description: "Address, contact, links and social links shown on every page.",
@@ -154,6 +169,31 @@ export const dashboardGroups = [
           { name: "title", label: "Title", type: "textarea", required: true },
           { name: "description", label: "Description", type: "textarea", required: true },
           { name: "image", label: "Image", type: "image", required: true },
+          {
+            name: "fragrance_family_ids",
+            label: "Fragrance Families (max 6 are shown)",
+            type: "products",
+            source: "families",
+            readFrom: "fragrance_families",
+          },
+        ],
+      },
+      {
+        slug: "fragrances-feeling",
+        title: "Every Scent Begins With a Feeling",
+        description:
+          "Products shown in the mood slider. Press Enter in the title to start the italic line.",
+        resource: "fragFeeling",
+        body: "json",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          {
+            name: "products",
+            label: "Products",
+            type: "products",
+            readFrom: "products_details",
+            required: true,
+          },
         ],
       },
       {
@@ -277,6 +317,14 @@ export const dashboardGroups = [
           { name: "title", label: "Title", type: "text", required: true },
           { name: "description", label: "Description", type: "textarea", required: true },
           { name: "banner_image", label: "Banner Image", type: "image", required: true },
+          { name: "title_2", label: "Let's Talk Title", type: "text", required: true },
+          {
+            name: "description_2",
+            label: "Let's Talk Description",
+            type: "textarea",
+            required: true,
+          },
+          { name: "lets_talk_image", label: "Let's Talk Image", type: "image", required: true },
         ],
       },
       {
@@ -284,7 +332,7 @@ export const dashboardGroups = [
         title: "Contact Information",
         description: "Email and address shown on the contact page.",
         resource: "contactInfo",
-        body: "form",
+        body: "json",
         fields: [
           { name: "email", label: "Email", type: "email", required: true },
           { name: "address", label: "Address", type: "textarea", required: true },
@@ -295,7 +343,7 @@ export const dashboardGroups = [
         title: "Social Links",
         description: "Social media links shown on the contact page.",
         resource: "contactLinks",
-        body: "form",
+        body: "json",
         fields: [
           { name: "fb_link", label: "Facebook Link", type: "url" },
           { name: "insta_link", label: "Instagram Link", type: "url" },

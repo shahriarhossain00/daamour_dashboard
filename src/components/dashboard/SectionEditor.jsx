@@ -38,7 +38,12 @@ function fieldValue(field, raw) {
 }
 
 const toValues = (fields, record) =>
-  Object.fromEntries(fields.map((field) => [field.name, fieldValue(field, record?.[field.name])]));
+  Object.fromEntries(
+    fields.map((field) => [
+      field.name,
+      fieldValue(field, record?.[field.name] ?? record?.[field.readFrom]),
+    ]),
+  );
 
 const isEmpty = (value) =>
   value === "" ||
@@ -70,7 +75,8 @@ function buildBody(fields, values, initial, { create, json, extra = {} }) {
   });
 
   const merged = create ? { ...body, ...extra } : body;
-  return json ? merged : toFormData(merged);
+  const repeatKeys = fields.filter((field) => field.repeat).map((field) => field.name);
+  return json ? merged : toFormData(merged, repeatKeys);
 }
 
 const hasChanges = (body) =>
@@ -218,17 +224,27 @@ export function RecordForm({
 }
 
 async function loadSection(section) {
-  const needsProducts = section.fields.some((field) => field.type.startsWith("product"));
+  const pickers = section.fields.filter((field) => field.type.startsWith("product"));
+  const needsProducts = pickers.some((field) => field.source !== "families");
+  const needsFamilies = pickers.some((field) => field.source === "families");
 
-  const [record, products] = await Promise.all([
+  const [record, products, families] = await Promise.all([
     api[section.resource].get().catch((error) => {
       if (isNotFound(error)) return null;
       throw error;
     }),
     needsProducts ? api.products.list() : [],
+    needsFamilies ? api.families.list() : [],
   ]);
 
-  return { record, products: toArray(products) };
+  const options = Object.fromEntries(
+    pickers.map((field) => [
+      field.name,
+      toArray(field.source === "families" ? families : products),
+    ]),
+  );
+
+  return { record, options };
 }
 
 export default function SectionEditor({ section }) {
@@ -250,7 +266,7 @@ export default function SectionEditor({ section }) {
       })
       .catch((error) => {
         if (!active) return;
-        setData({ record: null, products: [], failed: true });
+        setData({ record: null, options: {}, failed: true });
         setNotice({ type: "error", text: readError(error).message });
       });
 
@@ -334,7 +350,7 @@ export default function SectionEditor({ section }) {
               fields={section.fields}
               values={values}
               errors={errors}
-              options={data.products}
+              options={data.options}
               onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))}
             />
           </Card>

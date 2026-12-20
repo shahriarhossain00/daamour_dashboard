@@ -170,10 +170,12 @@ export const api = {
   recommendations: singleton("/Home/our-recommendations/"),
   brandStory: singleton("/Home/brand-story-section/"),
   bestSellers: singleton("/Home/our-best-sellers/"),
+  discoverMore: singleton("/Home/discover-more-section/"),
 
   fragHero: singleton("/fragrances/fragrance-page-hero/"),
   fragImpression: singleton("/fragrances/first-impression/"),
   fragNotes: singleton("/fragrances/notes/"),
+  fragFeeling: singleton("/fragrances/every-scent-begins-with-a-feeling/"),
   fragCharacters: {
     ...listSingleton("/fragrances/find-the-characters-that-speak-to-you/"),
     update: (body) => patch("/fragrances/find-the-characters-that-speak-to-you/1/", body),
@@ -185,9 +187,9 @@ export const api = {
   storyExpression: listSingleton("/story/expression/"),
   storyWorld: listSingleton("/story/world/"),
 
-  contactHero: listSingleton("/contact/hero/"),
-  contactInfo: listSingleton("/contact/information/"),
-  contactLinks: listSingleton("/contact/links/"),
+  contactHero: singleton("/contact/hero/"),
+  contactInfo: singleton("/contact/information/"),
+  contactLinks: singleton("/contact/links/"),
   letsTalk: collection("/contact/lets-talk/", { authRead: true }),
   letsTalkItem: (id) => authGet("/contact/lets-talk/" + id + "/"),
 
@@ -209,7 +211,7 @@ export const api = {
 
   discover: {
     get: (productId) => get(`/Perfumes/discover-layer-pic-detail/${productId}/`),
-    create: (productId, body) => post(`/Perfumes/discover-layer-pic/${productId}/`, body),
+    create: (productId, body) => post("/Perfumes/discover-layer_pic/" + productId + "/", body),
     update: (productId, body) => patch(`/Perfumes/discover-layer-pic-detail/${productId}/`, body),
     remove: (productId) => del(`/Perfumes/discover-layer-pic-detail/${productId}/`),
   },
@@ -224,14 +226,16 @@ export const api = {
 
 export const toArray = (data) => (Array.isArray(data) ? data : (data?.results ?? []));
 
-export function toFormData(values) {
+export function toFormData(values, repeatKeys = []) {
   const form = new FormData();
 
   Object.entries(values).forEach(([key, value]) => {
     if (value === undefined || value === null) return;
 
     if (Array.isArray(value)) {
-      const repeat = value.every((item) => item instanceof File || typeof item === "number");
+      const repeat =
+        repeatKeys.includes(key) ||
+        value.every((item) => item instanceof File || typeof item === "number");
       if (repeat) value.forEach((item) => form.append(key, item));
       else form.append(key, JSON.stringify(value));
       return;
