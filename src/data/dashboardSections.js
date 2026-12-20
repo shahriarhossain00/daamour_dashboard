@@ -114,6 +114,7 @@ export const dashboardGroups = [
           { name: "keyword_1", label: "Keyword 1", type: "text" },
           { name: "keyword_2", label: "Keyword 2", type: "text" },
           { name: "keyword_3", label: "Keyword 3", type: "text" },
+          { name: "keyword_4", label: "Keyword 4", type: "text" },
         ],
       },
       {
