@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { RecordForm } from "@/components/dashboard/SectionEditor";
+import ProductFilters, { useProductFilter } from "@/components/dashboard/ProductFilters";
 import {
   Card,
   ConfirmDialog,
@@ -11,7 +12,6 @@ import {
   Notice,
   PageHeader,
   Pagination,
-  SearchInput,
   SmallButton,
   isNotFound,
   readError,
@@ -345,7 +345,13 @@ export default function ProductManager({ section }) {
   const ingredients = toArray(data?.[2]);
   const product = products.find((item) => item.id === selected);
   const options = { fragrance_families: families, ingredients };
-  const list = useSearchPages(products);
+  const filter = useProductFilter(products);
+  const list = useSearchPages(filter.filtered);
+  const { setPage } = list;
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter.key, setPage]);
 
   const open = (id) => {
     setSelected(id);
@@ -385,14 +391,16 @@ export default function ProductManager({ section }) {
               </SmallButton>
             }
           >
-            <div className="mb-5">
-              <SearchInput value={list.query} onChange={list.setQuery} />
-            </div>
+            <ProductFilters filter={filter} families={families} />
 
-            {list.total === 0 ? (
+            <Notice notice={filter.error ? { type: "error", text: filter.error } : null} />
+
+            {filter.loading ? (
+              <Loading />
+            ) : list.total === 0 ? (
               <p className="py-6 text-center text-sm text-[#A1A1AA]">
-                {list.query
-                  ? "No product matches this name."
+                {filter.active
+                  ? "No product matches these filters."
                   : "No products yet. Create fragrance families and ingredients first, then add a product."}
               </p>
             ) : (
@@ -427,6 +435,9 @@ export default function ProductManager({ section }) {
                               )}
                             </div>
                             <span className="font-medium text-[#18181B]">{item.name}</span>
+                            <span className="shrink-0 rounded-full bg-[#F4F4F5] px-2 py-0.5 text-xs text-[#71717A]">
+                              ID {item.id}
+                            </span>
                           </div>
                         </td>
                         <td className="px-5 py-3 text-[#3F3F46]">{formatPrice(item.price)}</td>

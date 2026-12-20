@@ -108,7 +108,30 @@ async function readAll(read, base) {
   }
 }
 
-const collection = (base, { authRead = false } = {}) => {
+export const productSortOptions = [
+  { value: "", label: "Most Relevant" },
+  { value: "-best_selling,-created_at,id", label: "Best Selling" },
+  { value: "-new_arrival,-created_at,id", label: "New Arrival" },
+  { value: "price,id", label: "Price: Low to High" },
+  { value: "-price,id", label: "Price: High to Low" },
+  { value: "-created_at,id", label: "Newest First" },
+];
+
+export async function filterProductIds({ search, gender, families, sort }) {
+  const ids = [];
+  for (let page = 1; ; page += 1) {
+    const params = new URLSearchParams({ page: String(page) });
+    if (search) params.set("search", search);
+    if (gender) params.set("gender", gender);
+    families.forEach((id) => params.append("fragrance_families", id));
+    if (sort) params.set("ordering", sort);
+
+    const data = await get("/Perfumes/get-products-for-home/?" + params);
+    toArray(data).forEach((item) => ids.push(item.id));
+    if (Array.isArray(data) || !data?.next) return ids;
+  }
+}
+{
   const read = authRead ? authGet : get;
 
   return {
@@ -117,7 +140,7 @@ const collection = (base, { authRead = false } = {}) => {
     update: (id, body) => patch(`${base}${id}/`, body),
     remove: (id) => del(`${base}${id}/`),
   };
-};
+}
 
 const singleton = (base) => ({
   get: () => get(`${base}edit/`),
