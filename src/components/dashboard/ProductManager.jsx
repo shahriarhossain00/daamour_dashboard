@@ -523,7 +523,7 @@ export default function ProductManager({ section }) {
             <RecordForm
               key={product.id}
               fields={basicFields}
-              record={product}
+              record={toEditable(product, families, ingredients)}
               options={options}
               onUpdate={(body) => api.products.update(product.id, body)}
               onDelete={() => api.products.remove(product.id)}
