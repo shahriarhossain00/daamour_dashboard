@@ -166,9 +166,8 @@ export const dashboardGroups = [
         resource: "fragNotes",
         body: "form",
         fields: [
-          { name: "title", label: "Title", type: "textarea", required: true },
-          { name: "description", label: "Description", type: "textarea", required: true },
-          { name: "image", label: "Image", type: "image", required: true },
+          { name: "image_title", label: "Title", type: "textarea", required: true },
+          { name: "image", label: "Background Image", type: "image", required: true },
           {
             name: "fragrance_family_ids",
             label: "Fragrance Families (max 6 are shown)",
@@ -176,6 +175,18 @@ export const dashboardGroups = [
             source: "families",
             readFrom: "fragrance_families",
           },
+        ],
+      },
+      {
+        slug: "fragrances-made-for-you",
+        title: "Made For You",
+        description:
+          "Not made for him. Not made for her. Press Enter for each new line. The last line is italic.",
+        resource: "fragNotes",
+        body: "form",
+        fields: [
+          { name: "title", label: "Title", type: "textarea", required: true },
+          { name: "description", label: "Description", type: "textarea", required: true },
         ],
       },
       {
