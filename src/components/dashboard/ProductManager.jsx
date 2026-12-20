@@ -437,9 +437,6 @@ export default function ProductManager({ section }) {
                               )}
                             </div>
                             <span className="font-medium text-[#18181B]">{item.name}</span>
-                            <span className="shrink-0 rounded-full bg-[#F4F4F5] px-2 py-0.5 text-xs text-[#71717A]">
-                              ID {item.id}
-                            </span>
                           </div>
                         </td>
                         <td className="px-5 py-3 text-[#3F3F46]">{formatPrice(item.price)}</td>
