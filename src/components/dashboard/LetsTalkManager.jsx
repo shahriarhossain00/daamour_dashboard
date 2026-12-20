@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RecordForm } from "@/components/dashboard/SectionEditor";
 import {
   Card,
-  ConfirmDialog,
   Loading,
   Modal,
   Notice,
@@ -12,10 +12,11 @@ import {
   SearchInput,
   SmallButton,
   readError,
-  toast,
   useSearchPages,
 } from "@/components/dashboard/DashboardUI";
 import { api } from "@/lib/api";
+
+const noteFields = [{ name: "patch_note", label: "Patch Note", type: "textarea" }];
 
 function formatDate(value) {
   if (!value) return "-";
@@ -29,8 +30,6 @@ function formatDate(value) {
     minute: "2-digit",
   });
 }
-
-const phoneOf = (item) => item.phone || item.phone_number || "-";
 
 const newestFirst = (a, b) =>
   new Date(b.created_at || 0) - new Date(a.created_at || 0) || (b.id ?? 0) - (a.id ?? 0);
@@ -48,12 +47,11 @@ export default function LetsTalkManager({ section }) {
   const [messages, setMessages] = useState(null);
   const [notice, setNotice] = useState(null);
   const [viewing, setViewing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const searchable = (messages ?? []).map((item) => ({
     ...item,
-    name: [item.full_name, item.email, phoneOf(item), item.subject].join(" "),
+    name: [item.full_name, item.email, item.phone, item.subject].join(" "),
   }));
   const list = useSearchPages(searchable, 10);
 
@@ -62,7 +60,17 @@ export default function LetsTalkManager({ section }) {
 
     api.letsTalk
       .list()
-      .then((data) => active && setMessages([...data].sort(newestFirst)))
+      .then((data) =>
+        Promise.all(
+          data.map((item) =>
+            api
+              .letsTalkItem(item.id)
+              .then((full) => ({ ...item, ...full }))
+              .catch(() => item),
+          ),
+        ),
+      )
+      .then((data) => active && setMessages(data.sort(newestFirst)))
       .catch((error) => {
         if (!active) return;
         setMessages([]);
@@ -73,20 +81,6 @@ export default function LetsTalkManager({ section }) {
       active = false;
     };
   }, [reloadKey]);
-
-  const remove = async () => {
-    const item = deleting;
-    try {
-      await api.letsTalk.remove(item.id);
-      toast("Message from " + item.full_name + " deleted.");
-      if (viewing?.id === item.id) setViewing(null);
-      setReloadKey((key) => key + 1);
-    } catch (error) {
-      toast(readError(error).message, "error");
-    } finally {
-      setDeleting(null);
-    }
-  };
 
   return (
     <>
@@ -118,7 +112,7 @@ export default function LetsTalkManager({ section }) {
               </p>
             ) : (
               <div className="-mx-5 overflow-x-auto">
-                <table className="w-full min-w-[960px] text-left text-sm">
+                <table className="w-full min-w-[1040px] text-left text-sm">
                   <thead className="bg-[#FAFAFA] text-xs text-[#71717A] uppercase">
                     <tr>
                       <th className="px-5 py-3 font-medium">Full Name</th>
@@ -126,6 +120,7 @@ export default function LetsTalkManager({ section }) {
                       <th className="px-5 py-3 font-medium">Phone</th>
                       <th className="px-5 py-3 font-medium">Subject</th>
                       <th className="px-5 py-3 font-medium">Message</th>
+                      <th className="px-5 py-3 font-medium">Patch Note</th>
                       <th className="px-5 py-3 font-medium">Received</th>
                       <th className="px-5 py-3" />
                     </tr>
@@ -146,24 +141,24 @@ export default function LetsTalkManager({ section }) {
                           </a>
                         </td>
                         <td className="px-5 py-3 whitespace-nowrap text-[#3F3F46]">
-                          {phoneOf(item)}
+                          {item.phone || "-"}
                         </td>
-                        <td className="max-w-[200px] px-5 py-3 text-[#3F3F46]">
+                        <td className="max-w-[180px] px-5 py-3 text-[#3F3F46]">
                           <p className="line-clamp-2">{item.subject}</p>
                         </td>
-                        <td className="max-w-[280px] px-5 py-3 text-[#71717A]">
+                        <td className="max-w-[240px] px-5 py-3 text-[#71717A]">
                           <p className="line-clamp-2">{item.message}</p>
+                        </td>
+                        <td className="max-w-[200px] px-5 py-3 text-[#71717A]">
+                          <p className="line-clamp-2">{item.patch_note || "-"}</p>
                         </td>
                         <td className="px-5 py-3 whitespace-nowrap text-[#71717A]">
                           {formatDate(item.created_at)}
                         </td>
                         <td className="px-5 py-3">
-                          <div className="flex justify-end gap-2">
+                          <div className="flex justify-end">
                             <SmallButton tone="edit" onClick={() => setViewing(item)}>
-                              View
-                            </SmallButton>
-                            <SmallButton tone="danger" onClick={() => setDeleting(item)}>
-                              Delete
+                              View / Edit
                             </SmallButton>
                           </div>
                         </td>
@@ -192,28 +187,30 @@ export default function LetsTalkManager({ section }) {
                 {viewing.email}
               </a>
             </Detail>
-            <Detail label="Phone">{phoneOf(viewing)}</Detail>
+            <Detail label="Phone">{viewing.phone || "-"}</Detail>
             <Detail label="Subject">{viewing.subject}</Detail>
             <Detail label="Message">{viewing.message}</Detail>
-            <Detail label="Received">{formatDate(viewing.created_at)}</Detail>
+            <div className="grid grid-cols-2 gap-4">
+              <Detail label="Received">{formatDate(viewing.created_at)}</Detail>
+              <Detail label="Last Updated">{formatDate(viewing.updated_at)}</Detail>
+            </div>
           </div>
-          <div className="mt-6 flex justify-end gap-2">
-            <SmallButton tone="danger" onClick={() => setDeleting(viewing)}>
-              Delete
-            </SmallButton>
-            <SmallButton tone="primary" onClick={() => setViewing(null)}>
-              Close
-            </SmallButton>
+
+          <div className="mt-6 border-t border-[#F4F4F5] pt-5">
+            <RecordForm
+              key={viewing.id}
+              json
+              fields={noteFields}
+              record={viewing}
+              onUpdate={(body) => api.letsTalk.update(viewing.id, body)}
+              onDone={() => {
+                setViewing(null);
+                setReloadKey((key) => key + 1);
+              }}
+              onCancel={() => setViewing(null)}
+            />
           </div>
         </Modal>
-      )}
-
-      {deleting && (
-        <ConfirmDialog
-          text={"Delete the message from " + deleting.full_name + "? This cannot be undone."}
-          onConfirm={remove}
-          onCancel={() => setDeleting(null)}
-        />
       )}
     </>
   );
