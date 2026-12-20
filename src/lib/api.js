@@ -165,7 +165,7 @@ export const api = {
   contactHero: listSingleton("/contact/hero/"),
   contactInfo: listSingleton("/contact/information/"),
   contactLinks: listSingleton("/contact/links/"),
-  letstalk: collection("/contact/lets-talk/", { authRed: true }),
+  letstalk: collection("/contact/lets-talk/", { authRead: true }),
 
   families: collection("/Perfumes/fragrance-family/"),
   ingredients: collection("/Perfumes/ingredient/", { authRead: true }),

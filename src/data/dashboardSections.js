@@ -261,6 +261,7 @@ export const dashboardGroups = [
       },
     ],
   },
+
   {
     title: "Contact Page",
 
@@ -300,6 +301,12 @@ export const dashboardGroups = [
           { name: "twitter_link", label: "Twitter Link", type: "url" },
           { name: "ticktock_link", label: "TikTok Link", type: "url" },
         ],
+      },
+      {
+        slug: "lets-talk",
+        title: "Let's Talk",
+        description: "Message sent from the Let's Talk form on the contact page",
+        manager: "letsTalk",
       },
     ],
   },
