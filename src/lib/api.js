@@ -131,7 +131,7 @@ export async function filterProductIds({ search, gender, families, sort }) {
     if (Array.isArray(data) || !data?.next) return ids;
   }
 }
-{
+const collection = (base, { authRead = false } = {}) => {
   const read = authRead ? authGet : get;
 
   return {
@@ -140,7 +140,7 @@ export async function filterProductIds({ search, gender, families, sort }) {
     update: (id, body) => patch(`${base}${id}/`, body),
     remove: (id) => del(`${base}${id}/`),
   };
-}
+};
 
 const singleton = (base) => ({
   get: () => get(`${base}edit/`),

@@ -405,9 +405,10 @@ export default function ProductManager({ section }) {
               </p>
             ) : (
               <div className="-mx-5 overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-sm">
+                <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-[#FAFAFA] text-xs text-[#71717A] uppercase">
                     <tr>
+                      <th className="w-16 px-5 py-3 font-medium">ID</th>
                       <th className="px-5 py-3 font-medium">Product</th>
                       <th className="px-5 py-3 font-medium">Price</th>
                       <th className="px-5 py-3 font-medium">Families</th>
@@ -421,6 +422,7 @@ export default function ProductManager({ section }) {
                         key={item.id}
                         className="border-t border-[#F4F4F5] transition-colors hover:bg-[#FDFAFB]"
                       >
+                        <td className="px-5 py-3 font-mono text-xs text-[#71717A]">#{item.id}</td>
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-3">
                             <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-[#F4F4F5]">
