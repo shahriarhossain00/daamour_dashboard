@@ -5,6 +5,7 @@ import useProductFilter from "@/features/products/useProductFilter";
 import {
   Card,
   ConfirmDialog,
+  Highlight,
   Loading,
   Modal,
   Notice,
@@ -21,6 +22,7 @@ import {
   formatPrice,
   layerOrder,
   productFamilies,
+  productIngredients,
   productPictures,
   toArray,
   toFormData,
@@ -360,7 +362,7 @@ export default function ProductManager({ section }) {
   const ingredients = toArray(data?.[2]);
   const product = products.find((item) => item.id === selected);
   const options = { fragrance_families: families, ingredients };
-  const filter = useProductFilter(products, families, ingredients);
+  const filter = useProductFilter(products);
   const list = useSearchPages(filter.filtered);
   const { setPage } = list;
 
@@ -420,13 +422,14 @@ export default function ProductManager({ section }) {
               </p>
             ) : (
               <div className="-mx-5 overflow-x-auto">
-                <table className="w-full min-w-[700px] text-left text-sm">
+                <table className="w-full min-w-[680px] text-left text-sm">
                   <thead className="bg-[#FAFAFA] text-xs text-[#71717A] uppercase">
                     <tr>
                       <th className="w-16 px-5 py-3 font-medium">ID</th>
                       <th className="px-5 py-3 font-medium">Product</th>
                       <th className="px-5 py-3 font-medium">Price</th>
                       <th className="px-5 py-3 font-medium">Families</th>
+                      <th className="px-5 py-3 font-medium">Ingredients</th>
                       <th className="px-5 py-3 font-medium">Badges</th>
                       <th className="px-5 py-3" />
                     </tr>
@@ -449,14 +452,33 @@ export default function ProductManager({ section }) {
                                 />
                               )}
                             </div>
-                            <span className="font-medium text-[#18181B]">{item.name}</span>
+                            <span className="font-medium text-[#18181B]">
+                              <Highlight text={item.name} query={filter.search} />
+                            </span>
                           </div>
                         </td>
                         <td className="px-5 py-3 text-[#3F3F46]">{formatPrice(item.price)}</td>
                         <td className="px-5 py-3 text-[#71717A]">
-                          {productFamilies(item, families)
-                            .map((family) => family.name)
-                            .join(", ") || "-"}
+                          <td className="px-5 py-3 text-[#71717A]">
+                            <Highlight
+                              text={
+                                productFamilies(item, families)
+                                  .map((family) => family.name)
+                                  .join(", ") || "-"
+                              }
+                              query={filter.search}
+                            />
+                          </td>
+                          <td className="max-w-56 px-5 py-3 text-[#71717A]">
+                            <Highlight
+                              text={
+                                productIngredients(item, ingredients)
+                                  .map((ingredient) => ingredient.name)
+                                  .join(", ") || "-"
+                              }
+                              query={filter.search}
+                            />
+                          </td>
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex flex-wrap gap-1">

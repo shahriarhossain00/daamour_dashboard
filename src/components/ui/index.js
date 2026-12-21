@@ -1,6 +1,7 @@
 export { PrimaryButton, SmallButton } from "@/components/ui/Buttons";
 export { default as Card } from "@/components/ui/Card";
 export { Loading, Notice } from "@/components/ui/Feedback";
+export { default as Highlight } from "@/components/ui/Highlight";
 export { ConfirmDialog, Modal, ModalFooter } from "@/components/ui/Modal";
 export { default as PageHeader } from "@/components/ui/PageHeader";
 export { default as Pagination } from "@/components/ui/Pagination";

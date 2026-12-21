@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import Sidebar from "@/components/layout/Sidebar";
+import TopBar from "@/components/layout/TopBar";
 import { Toaster } from "@/components/ui";
 import { AUTH_EVENT, TOKEN_KEY } from "@/services/api";
 
@@ -40,6 +41,7 @@ export default function DashboardLayout() {
     <div className="min-h-screen bg-[#F5F5F7] text-[#18181B] lg:flex">
       <Sidebar />
       <main className="min-w-0 flex-1">
+        <TopBar />
         <Outlet />
       </main>
       <Toaster />

@@ -125,7 +125,7 @@ export const productSortOptions = [
   { value: "-created_at,id", label: "Newest First" },
 ];
 
-export async function filterProductIds({ gender, families, sort }) {
+export async function filterProductIds({ search, gender, families, sort }) {
   const ids = [];
   for (let page = 1; ; page += 1) {
     const params = new URLSearchParams({ page: String(page) });
@@ -288,6 +288,14 @@ export function productPictures(product) {
 export const capitalize = (text = "") => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const layerOrder = ["top", "heart", "base"];
+
+export function productIngredients(product, ingredients = []) {
+  return toArray(product?.all_ingredients ?? product?.ingredients)
+    .map((item) =>
+      item && typeof item === "object" ? item : ingredients.find((option) => option.id === item),
+    )
+    .filter(Boolean);
+}
 
 export function productFamilies(product, families = []) {
   const details = toArray(product?.all_fragrance_families);
