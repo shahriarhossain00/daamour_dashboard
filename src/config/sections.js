@@ -306,7 +306,7 @@ export const dashboardGroups = [
           { name: "page_title", label: "Page Title", type: "textarea", required: true },
           { name: "description", label: "Description", type: "textarea", required: true },
           { name: "description_4", label: "Extra Description", type: "textarea" },
-          { name: "pic1", label: "Picture 1 (Light)", type: "image", required: true },
+          { name: "pic_1", label: "Picture 1 (Light)", type: "image", required: true },
           { name: "pic_2", label: "Picture 2 (Emotion)", type: "image", required: true },
           { name: "pic_3", label: "Picture 3 (Presence)", type: "image", required: true },
         ],
