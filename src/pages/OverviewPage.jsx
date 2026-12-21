@@ -15,10 +15,6 @@ export default function OverviewPage() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-sm text-[#166534]">
-        Every change you save here goes to the backend and shows on the website right away.
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-xl border border-[#E4E4E7] bg-white p-5">
           <p className="text-sm text-[#71717A]">Total Sections</p>
