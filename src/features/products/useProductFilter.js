@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
-import { filterProductIds } from "@/services/api";
+import { filterProductIds, productFamilies, productIngredients } from "@/services/api";
 import { readError } from "@/utils/apiErrors";
 
 const emptyFilters = { search: "", gender: "", families: [], sort: "" };
 
-export default function useProductFilter(products) {
+function matches(product, query, families, ingredients) {
+  const names = [product.name];
+  productFamilies(product, families).forEach((family) => names.push(family.name));
+  productIngredients(product, ingredients).forEach((item) => names.push(item.name));
+  return names.filter(Boolean).join(" ").toLowerCase().includes(query);
+}
+
+export default function useProductFilter(products, families = [], ingredients = []) {
   const [filters, setFilters] = useState(emptyFilters);
   const [result, setResult] = useState({ key: "", ids: null, error: null });
 
@@ -29,11 +36,15 @@ export default function useProductFilter(products) {
 
   const ready = active && result.key === key;
   const byId = new Map(products.map((product) => [product.id, product]));
-  const filtered = !active
+  const fromApi = !active
     ? products
     : ready
       ? result.ids.map((id) => byId.get(id)).filter(Boolean)
       : [];
+  const query = search.toLowerCase();
+  const filtered = query
+    ? fromApi.filter((product) => matches(product, query, families, ingredients))
+    : fromApi;
 
   return {
     filters,

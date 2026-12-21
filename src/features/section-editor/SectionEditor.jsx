@@ -38,7 +38,10 @@ const toValues = (fields, record) =>
   Object.fromEntries(
     fields.map((field) => [
       field.name,
-      fieldValue(field, record?.[field.name] ?? record?.[field.readFrom]),
+      fieldValue(
+        field,
+        record?.[field.name] ?? record?.[field.readFrom] ?? record?.[field.name + "_details"],
+      ),
     ]),
   );
 

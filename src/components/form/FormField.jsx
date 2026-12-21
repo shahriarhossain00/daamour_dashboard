@@ -171,12 +171,19 @@ const wideTypes = ["textarea", "products"];
 
 export default function FormField({ field, value, onChange, error, options = [] }) {
   const wide = wideTypes.includes(field.type);
+  const selected =
+    field.type === "product" ? options.find((option) => String(option.id) === String(value)) : null;
 
   return (
     <div className={"flex flex-col gap-1.5 " + (wide ? "md:col-span-2" : "")}>
       <span className="text-sm font-medium text-[#3F3F46]">
         {field.label}
         {field.required && <span className="text-[#DC2626]"> *</span>}
+        {selected && (
+          <span className="ml-2 rounded-full bg-[#3B0A1E]/8 px-2.5 py-0.5 text-xs font-medium text-[#3B0A1E]">
+            {selected.name}
+          </span>
+        )}
       </span>
 
       {field.type === "textarea" && (
