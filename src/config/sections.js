@@ -56,13 +56,14 @@ export const dashboardGroups = [
         description:
           "A fragrance with a presence block. Its family circles and keyword chips come from the selected product.",
         resource: "discoverMore",
-        body: "json",
+        body: "form",
         fields: [
           { name: "title1", label: "Title", type: "textarea", required: true },
           { name: "description1", label: "Description", type: "textarea", required: true },
           { name: "product", label: "Product", type: "product", required: true },
           { name: "cta_title", label: "Button Text", type: "text", required: true },
           { name: "cta_link", label: "Button Link", type: "url", required: true },
+          { name: "background_image", label: "Background Image", type: "image" },
         ],
       },
       {
