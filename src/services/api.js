@@ -67,7 +67,7 @@ async function request(path, { method = "GET", body, auth = false, retry = true 
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), body instanceof FormData ? 60000 : 6000);
+  const timer = setTimeout(() => controller.abort(), body instanceof FormData ? 60000 : 20000);
   let response;
   try {
     response = await fetch(API_URL + path, {
@@ -77,6 +77,13 @@ async function request(path, { method = "GET", body, auth = false, retry = true 
       cache: "no-store",
       signal: controller.signal,
     });
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new ApiError(408, {
+        detail: "The server is taking too long to respond. Please try again.",
+      });
+    }
+    throw error;
   } finally {
     clearTimeout(timer);
   }
