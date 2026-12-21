@@ -135,10 +135,7 @@ export default function Sidebar() {
           <SidebarLinks pathname={pathname} onNavigate={() => setOpen(false)} />
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/10 px-6 py-4">
-          <Link to="/" className="text-sm text-[#A1A1AA] hover:text-white">
-            ← View website
-          </Link>
+        <div className="flex items-center justify-end border-t border-white/10 px-6 py-4">
           <button
             type="button"
             onClick={clearTokens}

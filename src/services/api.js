@@ -66,12 +66,20 @@ async function request(path, { method = "GET", body, auth = false, retry = true 
     payload = JSON.stringify(body);
   }
 
-  const response = await fetch(API_URL + path, {
-    method,
-    headers,
-    body: payload,
-    cache: "no-store",
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), body instanceof FormData ? 60000 : 6000);
+  let response;
+  try {
+    response = await fetch(API_URL + path, {
+      method,
+      headers,
+      body: payload,
+      cache: "no-store",
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (response.status === 401 && auth && retry && (await refreshAccess())) {
     return request(path, { method, body, auth, retry: false });
@@ -117,7 +125,7 @@ export const productSortOptions = [
   { value: "-created_at,id", label: "Newest First" },
 ];
 
-export async function filterProductIds({ search, gender, families, sort }) {
+export async function filterProductIds({ gender, families, sort }) {
   const ids = [];
   for (let page = 1; ; page += 1) {
     const params = new URLSearchParams({ page: String(page) });

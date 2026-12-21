@@ -360,7 +360,7 @@ export default function ProductManager({ section }) {
   const ingredients = toArray(data?.[2]);
   const product = products.find((item) => item.id === selected);
   const options = { fragrance_families: families, ingredients };
-  const filter = useProductFilter(products);
+  const filter = useProductFilter(products, families, ingredients);
   const list = useSearchPages(filter.filtered);
   const { setPage } = list;
 
