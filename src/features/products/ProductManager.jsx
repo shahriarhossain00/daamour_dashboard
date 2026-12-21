@@ -75,7 +75,7 @@ const discoverFields = [
 
 const impressionFields = [
   { name: "impression_title", label: "Title", type: "text", required: true },
-  { name: "impression_button_text", label: "Button Text", type: "text", required: true },
+
   { name: "impression_description", label: "Description", type: "textarea", required: true },
   { name: "impression_keywords", label: "Keywords", type: "tags", required: true },
   {
@@ -334,7 +334,7 @@ function ImpressionTab({ productId }) {
         fields={impressionFields}
         record={impression ?? null}
         createLabel="Create impression"
-        createExtra={{ product: productId }}
+        createExtra={{ product: productId, impression_button_text: "Explore" }}
         onCreate={(body) => api.impressions.create(body)}
         onUpdate={(body) => api.impressions.update(impression.id, body)}
         onDelete={() => api.impressions.remove(impression.id)}
