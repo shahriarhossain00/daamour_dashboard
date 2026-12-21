@@ -320,8 +320,10 @@ function ImpressionTab({ productId }) {
   if (error) return <Notice notice={{ type: "error", text: error }} />;
   if (data === undefined) return <Loading />;
 
-  const impression = toArray(data).find(
-    (item) => String(item.product?.id ?? item.product) === String(productId),
+  const impression = toArray(data).find((item) =>
+    [item.product?.id, item.product, item.product_id, item.product_details?.id].some(
+      (value) => value != null && String(value) === String(productId),
+    ),
   );
 
   return (

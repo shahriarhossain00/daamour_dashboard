@@ -227,7 +227,7 @@ export const api = {
   },
 
   impressions: {
-    list: () => get("/Perfumes/product-impression-section/"),
+    list: () => readAll(get, "/Perfumes/product-impression-section/"),
     create: (body) => post("/Perfumes/product-impression-section/", body),
     update: (id, body) => patch("/Perfumes/product-impression-section-detail/" + id + "/", body),
     remove: (id) => del("/Perfumes/product-impression-section-detail/" + id + "/"),
