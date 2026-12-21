@@ -26,7 +26,7 @@ const number = (index) => String(index + 1).padStart(2, "0");
 const linkClass = (active) =>
   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition " +
   (active
-    ? "bg-[linear-gradient(90deg,#3B0A1E_0%,rgba(59,10,30,0.35)100%)] font-medium text-white shadow-[inset_2px_0_0#C9A27E]"
+    ? "bg-[linear-gradient(90deg,#3B0A1E_0%,rgba(59,10,30,0.35)_100%)] font-medium text-white shadow-[inset_2px_0_0_#C9A27E]"
     : "text-[#D4D4D8] hover:bg-white/5 hover:text-white");
 
 const railClass = (active) =>

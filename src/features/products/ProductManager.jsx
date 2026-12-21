@@ -458,28 +458,28 @@ export default function ProductManager({ section }) {
                           </div>
                         </td>
                         <td className="px-5 py-3 text-[#3F3F46]">{formatPrice(item.price)}</td>
+
                         <td className="px-5 py-3 text-[#71717A]">
-                          <td className="px-5 py-3 text-[#71717A]">
-                            <Highlight
-                              text={
-                                productFamilies(item, families)
-                                  .map((family) => family.name)
-                                  .join(", ") || "-"
-                              }
-                              query={filter.search}
-                            />
-                          </td>
-                          <td className="max-w-56 px-5 py-3 text-[#71717A]">
-                            <Highlight
-                              text={
-                                productIngredients(item, ingredients)
-                                  .map((ingredient) => ingredient.name)
-                                  .join(", ") || "-"
-                              }
-                              query={filter.search}
-                            />
-                          </td>
+                          <Highlight
+                            text={
+                              productFamilies(item, families)
+                                .map((family) => family.name)
+                                .join(", ") || "-"
+                            }
+                            query={filter.search}
+                          />
                         </td>
+                        <td className="max-w-56 px-5 py-3 text-[#71717A]">
+                          <Highlight
+                            text={
+                              productIngredients(item, ingredients)
+                                .map((ingredient) => ingredient.name)
+                                .join(", ") || "-"
+                            }
+                            query={filter.search}
+                          />
+                        </td>
+
                         <td className="px-5 py-3">
                           <div className="flex flex-wrap gap-1">
                             {item.best_selling && (
