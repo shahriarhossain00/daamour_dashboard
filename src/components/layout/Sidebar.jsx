@@ -23,17 +23,19 @@ function saveCollapsed(value) {
 
 const number = (index) => String(index + 1).padStart(2, "0");
 
-const linkClass = (active) =>
-  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition " +
+const linkClass = (active, size = "text-sm") =>
+  "flex items-center gap-3 rounded-lg px-3 py-2.5 transition " +
+  size +
+  " " +
   (active
     ? "bg-[linear-gradient(90deg,#3B0A1E_0%,rgba(59,10,30,0.35)_100%)] font-medium text-white shadow-[inset_2px_0_0_#C9A27E]"
-    : "text-[#D4D4D8] hover:bg-white/5 hover:text-white");
+    : "text-[#F4F4F5] hover:bg-white/10 hover:text-white");
 
 const railClass = (active) =>
   "flex size-10 items-center justify-center rounded-lg font-mono text-xs transition " +
   (active
     ? "bg-[#3B0A1E] text-white shadow-[inset_2px_0_0_#C9A27E]"
-    : "text-[#A1A1AA] hover:bg-white/5 hover:text-white");
+    : "text-[#E4E4E7] hover:bg-white/10 hover:text-white");
 
 function OverviewIcon() {
   return (
@@ -86,7 +88,11 @@ function SidebarLinks({ pathname, onNavigate }) {
 
   return (
     <nav className="flex flex-col gap-6 px-3 py-5">
-      <Link to="/dashboard" onClick={onNavigate} className={linkClass(pathname === "/dashboard")}>
+      <Link
+        to="/dashboard"
+        onClick={onNavigate}
+        className={linkClass(pathname === "/dashboard", "text-xl font-semibold")}
+      >
         <OverviewIcon />
         Overview
       </Link>
@@ -99,7 +105,7 @@ function SidebarLinks({ pathname, onNavigate }) {
             <button
               type="button"
               onClick={() => toggle(group.title)}
-              className="flex items-center justify-between px-3 pb-2 text-xs font-medium tracking-[0.12em] text-[#A1A1AA] uppercase hover:text-white"
+              className="flex items-center justify-between px-3 pb-2 text-xs font-bold tracking-[0.12em] text-[#F4F4F5] uppercase hover:text-white"
             >
               {group.title}
               <span className={"transition-transform " + (open ? "" : "-rotate-90")}>▾</span>
@@ -116,7 +122,7 @@ function SidebarLinks({ pathname, onNavigate }) {
                     onClick={onNavigate}
                     className={linkClass(pathname === href)}
                   >
-                    <span className="w-5 font-mono text-xs text-[#71717A]">{number(index)}</span>
+                    <span className="w-5 font-mono text-xs text-[#D6CBBE]">{number(index)}</span>
                     {section.title}
                   </Link>
                 );
@@ -164,7 +170,7 @@ function Brand() {
       <span className="font-(family-name:--font-cormorant) text-2xl font-medium text-white">
         d’Aamour
       </span>
-      <span className="text-xs tracking-[0.15em] text-[#A1A1AA] uppercase">Dashboard</span>
+      <span className="text-xs tracking-[0.15em] text-[#E4E4E7] uppercase">Dashboard</span>
     </Link>
   );
 }
@@ -183,7 +189,7 @@ export default function Sidebar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-[#0E0E10] px-4 py-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-[#000000] px-4 py-4 lg:hidden">
         <Brand />
         <button
           type="button"
@@ -213,7 +219,7 @@ export default function Sidebar() {
 
       <aside
         className={
-          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col bg-[#0E0E10] transition-[transform,width] duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 " +
+          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col bg-[#8f7d69] transition-[transform,width] duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 " +
           (collapsed ? "lg:w-20 " : "lg:w-72 ") +
           (open ? "translate-x-0" : "-translate-x-full")
         }
@@ -232,7 +238,7 @@ export default function Sidebar() {
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             onClick={toggleCollapsed}
-            className="hidden size-9 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/10 hover:text-white lg:flex"
+            className="hidden size-9 items-center justify-center rounded-lg text-[#E4E4E7] hover:bg-white/10 hover:text-white lg:flex"
           >
             <CollapseIcon collapsed={collapsed} />
           </button>
@@ -240,7 +246,7 @@ export default function Sidebar() {
             type="button"
             aria-label="Close menu"
             onClick={() => setOpen(false)}
-            className="text-xl text-[#A1A1AA] hover:text-white lg:hidden"
+            className="text-xl text-[#E4E4E7] hover:text-white lg:hidden"
           >
             ×
           </button>
@@ -267,7 +273,7 @@ export default function Sidebar() {
             type="button"
             onClick={clearTokens}
             title="Log out"
-            className="flex items-center gap-2 text-sm text-[#A1A1AA] hover:text-white"
+            className="flex items-center gap-2 text-sm text-[#E4E4E7] hover:text-white"
           >
             <LogoutIcon />
             <span className={collapsed ? "lg:hidden" : ""}>Log out</span>
