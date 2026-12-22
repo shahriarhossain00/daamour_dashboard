@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import SearchInput from "@/components/ui/SearchInput";
 import { mediaUrl } from "@/services/api";
 
 export const inputClass =
@@ -83,7 +84,7 @@ function FileInput({ value, onChange, kind }) {
           {preview ? "Change " + kind : "Upload " + kind}
           <input
             type="file"
-            accept={isVideo ? "video/*" : "image/*"}
+            accept={isVideo ? "video/" : "image/"}
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -102,35 +103,60 @@ function FileInput({ value, onChange, kind }) {
 
 function ProductChecklist({ value, onChange, options }) {
   const selected = value ?? [];
+  const [search, setSearch] = useState("");
 
   if (!options.length) return <p className="text-sm text-[#A1A1AA]">Nothing to select yet.</p>;
 
+  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = words.length
+    ? options.filter((option) => {
+        const name = String(option.name || "").toLowerCase();
+        return words.every((word) => name.includes(word));
+      })
+    : options;
+
   return (
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-      {options.map((option) => {
-        const checked = selected.includes(option.id);
-        return (
-          <label
-            key={option.id}
-            className={
-              "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm " +
-              (checked ? "border-[#3B0A1E] bg-[#3B0A1E]/4" : "border-[#E4E4E7] bg-white")
-            }
-          >
-            <input
-              type="checkbox"
-              checked={checked}
-              onChange={() =>
-                onChange(
-                  checked ? selected.filter((id) => id !== option.id) : [...selected, option.id],
-                )
-              }
-              className="size-4 accent-[#3B0A1E]"
-            />
-            {option.name}
-          </label>
-        );
-      })}
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search product..." />
+        <span className="text-xs text-[#71717A]">
+          {selected.length + " selected"}
+          {words.length > 0 && " · " + shown.length + " found"}
+        </span>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="text-sm text-[#A1A1AA]">{"No product found for “" + search.trim() + "”"}</p>
+      ) : (
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((option) => {
+            const checked = selected.includes(option.id);
+            return (
+              <label
+                key={option.id}
+                className={
+                  "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm " +
+                  (checked ? "border-[#3B0A1E] bg-[#3B0A1E]/4" : "border-[#E4E4E7] bg-white")
+                }
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() =>
+                    onChange(
+                      checked
+                        ? selected.filter((id) => id !== option.id)
+                        : [...selected, option.id],
+                    )
+                  }
+                  className="size-4 accent-[#3B0A1E]"
+                />
+                {option.name}
+              </label>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
